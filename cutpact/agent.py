@@ -14,6 +14,7 @@ import numpy as np
 from . import __version__
 from . import media
 from .config import Settings
+from .vision import precise_scout
 from .schema import Contract, Evidence, Finding
 from .verdict import bounds, decide, label, prices
 
@@ -40,6 +41,7 @@ def propose(ticks,contract,meta,used,findings,evidence,limit):
     duration=meta["duration"]
     selected=[]
     n=len(ticks)
+    fine=n>duration*16
     nearest=np.full(n,float(duration))
     times=np.array([t.time for t in ticks])
     for t in used:
@@ -54,10 +56,16 @@ def propose(ticks,contract,meta,used,findings,evidence,limit):
     # Seek to the middle of paired transitions as well as isolated onsets.
     peaks=np.flatnonzero((scaled>=.52)&(change>4))
     for a,b in zip(peaks,peaks[1:]):
-        if 1<=b-a<=media.TICKS*1.4:
+        if 1<=b-a<=(media.FPS if fine else media.TICKS)*1.4:
             mid=(a+b)//2
             value[mid]=max(value[mid],2.9+.4*float(scaled[a]+scaled[b]))
             why[mid]="瞬时贴片候选"
+    if fine:
+        # Reserve slots for short-lived stroke clusters, while retaining ordinary motion cues.
+        cues=np.array([t.cue for t in ticks])
+        boost=5.4*np.minimum(1,cues/100.)
+        value=np.where(cues>=18,value*.38+boost+1.3,value)
+        why[cues>=18]="短时文字笔画变化"
     unresolved={f.rule_id for f in findings if f.status=="uncertain"}
     for rule in contract.rules:
         if rule.channel not in ("screen","both","either"):
@@ -84,6 +92,9 @@ def propose(ticks,contract,meta,used,findings,evidence,limit):
     for i in range(limit):
         spread=np.minimum(1,nearest/max(.2,duration/max(limit+len(used),2)))
         score=value+spread*1.4
+        if fine and not used and i==0 and float(cues.max())>=18:
+            # One slot is protected from large cuts and other priors.
+            score=cues
         # Reserve every third query for uncovered time even when one scene is very busy.
         if i%3==2:
             score=nearest/max(duration,.01)*20+scaled*.3
@@ -158,11 +169,16 @@ class ReviewAgent:
 
     def sense(self,state):
         self.emit(10,"扫描镜头变化与黑场")
-        ticks=[media.Tick(*row) for row in self.checkpoint("scout",lambda:[
-            [t.time,t.change,t.dark] for t in media.scout(self.proxy,self.guard)])]
-        dark=media.runs([t.dark for t in ticks],media.TICKS,.125)
+        fine=self.strategy in {"precise","dense"}
+        rate=media.FPS if fine else media.TICKS
+        scan=precise_scout if fine else media.scout
+        ticks=[media.Tick(*row) for row in self.checkpoint("scout-"+self.strategy,lambda:[
+            [t.time,t.change,t.dark,t.cue] for t in scan(self.proxy,self.guard)])]
+        if self.strategy=="dense":
+            ticks=[media.Tick(t.time,t.change,t.dark) for t in ticks]
+        dark=media.runs([t.dark for t in ticks],rate,.125)
         evidence=[Evidence(source="file",start=a,end=b,text=f"黑场 {b-a:.2f} 秒",method="black") for a,b in dark]
-        self.step("scout","低分辨率变化扫描",ticks=len(ticks),hz=media.TICKS,black=len(dark))
+        self.step("scout","低分辨率变化扫描",ticks=len(ticks),hz=rate,black=len(dark))
         need_audio=any(r.channel in {"speech","both","either"} for r in self.contract.rules)
         need_screen=any(r.channel in {"screen","both","either"} for r in self.contract.rules)
         warnings=[]
@@ -259,7 +275,7 @@ class ReviewAgent:
                 "rules":{r.identity:{**r.model_dump(),"label":label(r)} for r in self.contract.rules},
                 "findings":[f.model_dump() for f in s["findings"]],
                 "evidence":{e.key:e.model_dump() for e in s["evidence"]},
-                "coverage":{**s["coverage"],"used":used,"budget":s["budget"],
+                "coverage":{**s["coverage"],"scan_hz":media.FPS if self.strategy in {"precise","dense"} else media.TICKS,"used":used,"budget":s["budget"],
                             "largest_gap":round(float(max(gaps)),3),"reused":self.reused},
                 "warnings":s["warnings"],"trace":self.trace,"elapsed_ms":round((time.monotonic()-self.start)*1000)}
         proof=json.dumps({k:report[k] for k in ("rules","findings","evidence")},ensure_ascii=False,

@@ -116,6 +116,7 @@ class Tick:
     time: float
     change: float
     dark: bool
+    cue: float=0.
 
 
 def scout(path:Path,guard=None) -> list[Tick]:
