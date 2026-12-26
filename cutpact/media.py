@@ -194,6 +194,35 @@ def recognizer(models:Path):
         num_threads=4,language="auto",use_itn=True)
 
 
+def speech_events(result,start,end):
+    """Expose token-local time only when tokens faithfully reconstruct the transcript."""
+    text=result.text.strip()[:1000]
+    if not text:
+        return []
+    tokens=list(getattr(result,"tokens",[]) or [])
+    offsets=list(getattr(result,"timestamps",[]) or [])
+    if (len(tokens)!=len(offsets) or not tokens or "".join(tokens)!=text or
+        any(b<a for a,b in zip(offsets,offsets[1:])) or offsets[-1]>end-start+.1):
+        return [Evidence(source="speech",start=round(start,3),end=round(end,3),
+                         text=text,method="SenseVoiceSmall · 分段时间")]
+    # Avoid splitting through a numeral or its currency unit.
+    boundaries=[0]
+    for i,t in enumerate(offsets[1:],1):
+        if t-offsets[i-1]<.42:
+            continue
+        if tokens[i] in "零一二三四五六七八九十百千万元块角分" and tokens[i-1] in "零一二三四五六七八九十百千万点":
+            continue
+        boundaries.append(i)
+    boundaries.append(len(tokens))
+    out=[]
+    for a,b in zip(boundaries,boundaries[1:]):
+        left=max(start,start+offsets[a]-.16)
+        right=min(end,start+offsets[b-1]+.24)
+        out.append(Evidence(source="speech",start=round(left,3),end=round(right,3),
+                            text="".join(tokens[a:b]),method="SenseVoiceSmall · 近似词时标"))
+    return out
+
+
 def transcribe(pcm,spans,models,guard=None):
     decoder=recognizer(models)
     evidence=[]
@@ -203,10 +232,7 @@ def transcribe(pcm,spans,models,guard=None):
         stream=decoder.create_stream()
         stream.accept_waveform(RATE,pcm[int(start*RATE):int(end*RATE)])
         decoder.decode_stream(stream)
-        text=stream.result.text.strip()
-        if text:
-            evidence.append(Evidence(source="speech",start=round(start,3),end=round(end,3),
-                                     text=text[:1000],method="SenseVoiceSmall · 分段时间"))
+        evidence.extend(speech_events(stream.result,start,end))
     return evidence
 
 

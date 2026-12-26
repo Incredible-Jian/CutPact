@@ -17,7 +17,7 @@ from .config import Settings
 from .schema import Contract, Evidence, Finding
 from .verdict import bounds, decide, label, prices
 
-PROFILE="ocr4-sv202509-v1"
+PROFILE="ocr4-sv202509-v2"
 
 
 def atomic_json(path:Path,value):
@@ -196,9 +196,12 @@ class ReviewAgent:
         remain=s["budget"]-len(s["used"])
         if not remain:
             return {"requests":[]}
-        count=remain if s["rounds"] or self.strategy=="uniform" else max(1,math.ceil(.62*remain))
+        count=remain if s["rounds"] or self.strategy in {"uniform","changes"} else max(1,math.ceil(.62*remain))
         if self.strategy=="uniform":
             req=[(t,"等间隔抽帧") for t in uniform(s["ticks"],count)]
+        elif self.strategy=="changes":
+            req=[(t.time,"局部变化 Top-K") for t in
+                 sorted(s["ticks"],key=lambda x:(-x.change,x.time))[:count]]
         else:
             req=propose(s["ticks"],self.contract,s["meta"],s["used"],s["findings"],s["evidence"],count)
         self.step("replan" if s["rounds"] else "plan",

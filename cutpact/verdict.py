@@ -152,6 +152,13 @@ def decide(r:Rule,meta:dict,evidence:list[Evidence],coverage:dict):
     if not missing or (r.channel=="either" and evidence_hits):
         return finding(r,"matched","、".join(names[c] for c in channels if seen[c])+"有对应证据。",
                        items=evidence_hits,detail=detail)
+    if not ambiguous and r.kind=="require" and r.window!="all":
+        # A nearby line is a navigation aid only and never satisfies a missing requirement.
+        nearby=[e for e in candidates if e.source in channels and not seen[e.source]]
+        anchors=sparse([e for e in nearby if e.source=="screen" and e.box and e.box[1]>.5],2)
+        if anchors:
+            detail["context_only"]=[e.key for e in anchors]
+            evidence_hits+=anchors
     why="、".join(missing)+"证据不足。"
     if unavailable:
         why+="、".join(unavailable)+"未启用或不可用。"
