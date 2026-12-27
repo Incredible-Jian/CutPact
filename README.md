@@ -88,9 +88,9 @@ Docker Compose、反向代理、离线模型、备份和故障恢复参见[运�
 
 ## 给第一支试用团队
 
-[下载离线试点评估表](https://github.com/Incredible-Jian/CutPact/raw/refs/heads/main/examples/pilot-workbench.html) · [字段与试点方法](docs/PILOT.md) · [源文件](examples/pilot-workbench.html)
+[下载双人试点工具包](https://github.com/Incredible-Jian/CutPact/releases/download/v0.2.0/CutPact-0.2.0-pilot-kit.zip) · [字段与试点方法](docs/PILOT.md) · [源文件](examples/pilot-workbench.html)
 
-用 Chrome 或 Edge 打开保存的 HTML。先为两位审核人生成独立任务单，协调人再把每支片的两份记录配对。可导入导出 CSV、逐条查新增漏检、分开计算操作与等待时间，并按自己填的假设试算成本。关闭前先导出，表内不需要客户原片。这个独立配套文件随主分支提供。
+完整解压，先看两页试用指南，再用 Chrome 或 Edge 打开「02-离线试点评估.html」。先为两位审核人生成独立任务单，协调人再把每支片的两份记录配对。可导入导出 CSV、逐条查新增漏检、分开计算操作与等待时间，并按自己填的假设试算成本。关闭前先导出，表内不需要客户原片。工具包与自托管工作台分开下载。
 
 <details>
 <summary>查看为什么两组召回率相同，仍可能新增漏检</summary>
