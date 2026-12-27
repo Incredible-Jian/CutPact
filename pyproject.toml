@@ -1,0 +1,28 @@
+[project]
+name = "cutpact"
+version = "0.1.0"
+description = "Evidence-first delivery review for short-form campaign videos"
+requires-python = ">=3.12,<3.14"
+dynamic = ["dependencies"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.in"]}
+
+[tool.setuptools]
+packages = ["cutpact"]
+
+[tool.setuptools.package-data]
+cutpact = ["schema.sql"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = ["media: offline FFmpeg and OCR end-to-end integration", "speech: requires the optional ASR checkpoint"]
+
+[tool.ruff]
+line-length = 112
+target-version = "py312"
+exclude = [".studio", ".data", ".venv", "web", "models"]
+
+[tool.ruff.lint]
+select = ["F","E9","I"]

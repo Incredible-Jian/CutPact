@@ -1,0 +1,32 @@
+# 本地开发和验证
+
+复现问题时请用虚构素材、版本号、操作步骤、预期与实际结果。敏感问题见 [SECURITY.md](SECURITY.md)。提供改动前请先了解[权利说明](RIGHTS.md)。
+
+推荐 64 位 Python 3.12、新的虚拟环境、Node 22.12+、FFmpeg 和 ffprobe。Linux 运行 OpenCV 需要相应的 GL、GLib 与 OpenMP 库。生成研究样片还需中文字体。
+
+```bash
+python -m pip install --only-binary=:all: -r requirements-dev.txt
+python -m pip check
+npm --prefix web ci
+npm --prefix web run build
+npm --prefix web run showcase
+ruff check cutpact scripts tests research launch.py
+ruff format --check cutpact scripts tests research launch.py
+python -m scripts.doctor
+python -m scripts.verify_research
+python -m pytest -q -m "not speech"
+```
+
+可选的真实语音链路测试需要运行 `python -m scripts.fetch_asr`，随后执行 `python -m pytest -q`。测试使用临时数据目录。默认没有语音权重时相应测试会跳过。重新生成公开样例需要显式执行 `python -m scripts.build_demo`，该命令会改写展示数据，提交前务必核对差异。
+
+浏览器验收会另起仅监听回环端口 18937 的测试服务，覆盖窄屏、键盘可达的控件、可访问性扫描、实验回放、真实上传、复核、成员与导出。需要能播放 H.264 的浏览器。已有 Google Chrome 时，PowerShell 可用以下命令。
+
+```powershell
+$env:CUTPACT_CHROME = "chrome"
+$env:CUTPACT_TEST_PYTHON = (Get-Command python).Source
+npm --prefix web test
+```
+
+在 Linux 可用 `CUTPACT_CHROME=chrome npm --prefix web test`。也可在 web 目录执行 `npx playwright install chromium`，具体浏览器发行版需支持样片编码。设置 `CUTPACT_TEST_URL` 指向已部署的静态演示时会跳过写入测试。不要将测试账号创建在真实工作区。
+
+查看 [.github/workflows/verify.yml](.github/workflows/verify.yml) 了解 Ubuntu 与容器的检查流程。研究改动先冻结协议、约束、负例与预期指标，另选输出目录，保留不理想的结果。禁止把个人数据、真实商单、私有权重、本机绝对路径或凭据放入公开仓库。

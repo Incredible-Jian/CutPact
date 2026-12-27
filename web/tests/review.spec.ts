@@ -1,0 +1,166 @@
+import { test, expect } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+import path from 'node:path'
+import fs from 'node:fs/promises'
+
+const sample = path.resolve('../examples/yuzu-v1.mp4')
+const person = 'studio-check'
+const password = 'Only-A-Temporary-Test-Account'
+const by = (page: Page, label: string) => page.getByRole('button', { name: label, exact: true })
+const shot = async (page: Page, name: string) => {
+  const dest = process.env.CUTPACT_SHOTS
+  if (dest) {
+    await fs.mkdir(dest, { recursive: true })
+    await page.waitForTimeout(350)
+    await page.screenshot({ path: path.join(dest, name + '.png'), fullPage: true })
+  }
+}
+async function landing(page: Page) {
+  await page.goto('./#demo=v1')
+  await expect(page.locator('.eItem').first()).toContainText('59')
+  await page.waitForFunction(() => document.querySelector('video')?.readyState! >= 2)
+}
+test('evidence, playback, version regression, trace, decision and handoff', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await landing(page)
+  await shot(page, 'review')
+  await expect(page.locator('.ocrBox')).toBeVisible()
+  await page.locator('.eItem').filter({ hasText: '口播' }).click()
+  await expect(by(page, '暂停')).toBeVisible()
+  await by(page, '暂停').click()
+  await page.locator('.eItem').filter({ hasText: '画面' }).click()
+  await expect(page.locator('.ocrBox')).toBeVisible()
+  await by(page, '下一帧').click()
+  await expect(page.locator('.ocrBox')).toHaveCount(0)
+  await by(page, '显示识别框').click()
+  await expect(by(page, '显示识别框')).toHaveAttribute('aria-pressed', 'false')
+  await by(page, '显示识别框').click()
+  await page.locator('.findingTop').filter({ hasText: '全网最低' }).click()
+  await expect(page.locator('.eItem')).toContainText('全网最低')
+  await shot(page, 'flash')
+  await by(page, '查证').click()
+  await page.getByLabel('搜索证据').fill('39')
+  await expect(page.locator('.searchResults')).toContainText('三十九')
+  await by(page, '关闭').click()
+  await by(page, '填写复核').click()
+  await page.getByRole('dialog').getByRole('textbox').fill('请删除限时贴片')
+  await by(page, '保存结论').click()
+  await expect(page.locator('.readout')).toContainText('1')
+  await by(page, '导出报告').click()
+  await expect(page.locator('.memo')).toContainText('请删除限时贴片')
+  const dl = page.waitForEvent('download')
+  await page.getByText('机器可读报告', { exact: true }).click()
+  const file = await dl
+  const parsed = JSON.parse(await fs.readFile(await file.path(), 'utf8'))
+  expect(parsed.demo).toBe(true)
+  await by(page, '关闭').click()
+  await by(page, 'V2').click()
+  await expect(page.locator('.eItem').first()).toContainText('探索更多')
+  await by(page, '版本对比').click()
+  await expect(page.locator('.diffHead')).toContainText('改善 2 项，新增问题 1 项')
+  await shot(page, 'compare')
+  await by(page, 'V3').click()
+  await expect(page.locator('.titleLine')).toContainText('待人工复核')
+  await by(page, '取证过程').click()
+  await expect(page.locator('.trace')).toContainText('复查')
+  await shot(page, 'trace')
+  await by(page, '提交审阅').click()
+  await expect(by(page, '批准交付')).toBeDisabled()
+  await by(page, '关闭').click()
+  expect(errors).toEqual([])
+})
+
+test('replay a one-frame label and a genuine failure in the laboratory', async ({ page }) => {
+  await landing(page)
+  await by(page, '选帧实验室').click()
+  await expect(page.locator('.labBars')).toContainText('61 / 72')
+  await expect(page.locator('.trackRow .dots button')).toHaveCount(32)
+  await expect(page.locator('.actual')).toContainText('F127')
+  await shot(page, 'lab')
+  await by(page, '实验下一帧').click()
+  await expect(page.locator('.actual')).toContainText('F128')
+  await by(page, '旧方法胜出').click()
+  await expect(page.locator('.trackRow').last()).toContainText('漏检')
+  await page.locator('.trackRow').first().locator('.dots button.hit').first().click()
+  await expect(page.locator('.actual .found')).toBeVisible()
+  await by(page, '四组都漏检').click()
+  await expect(page.locator('.trackRow .dots button.hit')).toHaveCount(0)
+  await by(page, '原价干扰').click()
+  await expect(page.locator('.actual')).toContainText('原价 99 元')
+  await by(page, '关闭').click()
+})
+
+test('phone and desktop widths keep core controls in bounds', async ({ page }) => {
+  await landing(page)
+  for (const width of [320, 390, 540, 768, 834, 1024, 1280, 1440]) {
+    await page.setViewportSize({ width, height: width >= 1024 ? 800 : 844 })
+    const layout = await page.evaluate(() => ({
+      client: document.documentElement.clientWidth,
+      scroll: document.documentElement.scrollWidth,
+    }))
+    expect(layout.scroll).toBeLessThanOrEqual(layout.client + 1)
+    await expect(by(page, '播放')).toBeVisible()
+    await expect(by(page, '导出报告')).toBeVisible()
+    if (width === 390) await shot(page, 'phone')
+  }
+})
+
+test('accessibility smoke check on first screen', async ({ page }) => {
+  await landing(page)
+  const report = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+  const problems = report.violations.filter((x) => ['critical', 'serious'].includes(x.impact || ''))
+  const messages = problems.map((p) => [p.id, ...p.nodes.slice(0, 13).map((n) => n.target.join(' '))])
+  expect(messages).toEqual([])
+})
+
+test('self-hosted setup, real upload through worker, decision, export, member and audit', async ({ page }) => {
+  test.skip(!!process.env.CUTPACT_TEST_URL, 'Never create test users against an external site')
+  await landing(page)
+  await by(page, '开始审片').click()
+  await page.getByLabel('工作区名称').fill('内部验收')
+  await page.getByLabel('用户名', { exact: true }).fill(person)
+  await page.getByLabel('管理员密码').fill(password)
+  await by(page, '创建工作区').click()
+  await by(page, '新建项目').click()
+  await by(page, '填入样例').click()
+  await by(page, '解析要求').click()
+  await expect(page.locator('.ruleEditor')).toHaveCount(7)
+  await shot(page, 'intake')
+  await page.getByLabel(/已核对要求与原文/).check()
+  await by(page, '创建并上传').click()
+  await page.getByLabel('选择视频').setInputFiles(sample)
+  await by(page, '开始检查').click()
+  await expect(page.locator('.finding.conflict').first()).toBeVisible({ timeout: 110000 })
+  await expect(page.locator('.eItem').first()).toContainText('59')
+  await by(page, '填写复核').click()
+  await page.getByRole('dialog').getByRole('textbox').fill('请把到手价换回三十九元')
+  await by(page, '保存结论').click()
+  await expect(page.locator('.finding .pill.fix')).toBeVisible()
+  await by(page, '导出报告').click()
+  const pending = page.waitForEvent('download')
+  await page.getByText('离线审阅包').click()
+  const result = await pending
+  const stat = await fs.stat(await result.path())
+  expect(stat.size).toBeGreaterThan(10000)
+  await by(page, '关闭').click()
+  await by(page, '提交审阅').click()
+  await page.getByRole('dialog').getByRole('textbox').fill('先改价格和贴片后再提交')
+  await by(page, '确定退回').click()
+  await expect(page.locator('.closed')).toContainText('已退回')
+  await by(page, '返回项目').click()
+  await expect(page.locator('.versionRows')).toContainText('已退回')
+  await page.locator('.accountBtn').click()
+  await by(page, '团队成员').click()
+  await page.getByLabel('用户名', { exact: true }).fill('reviewer-1')
+  await page.getByLabel('初始密码').fill(password)
+  await by(page, '添加成员').click()
+  await expect(page.locator('dialog')).toContainText('reviewer-1')
+  await by(page, '操作日志').click()
+  await expect(page.locator('.auditRows')).toContainText('review.returned')
+  await expect(page.locator('.summaryBox')).toContainText('摘要链一致')
+  await by(page, '我的账号').click()
+  await by(page, '退出登录').click()
+  await expect(by(page, '登录')).toBeVisible()
+})

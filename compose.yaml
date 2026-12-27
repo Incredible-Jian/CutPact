@@ -1,0 +1,29 @@
+services:
+  studio:
+    build: .
+    image: cutpact:local
+    init: true
+    ports:
+      - "127.0.0.1:8793:8793"
+    environment:
+      CUTPACT_SETUP_CODE: ${CUTPACT_SETUP_CODE:?Set a private setup code before starting Compose}
+      CUTPACT_FOUR_EYES: ${CUTPACT_FOUR_EYES:-0}
+      CUTPACT_WORKSPACE_MIB: ${CUTPACT_WORKSPACE_MIB:-2048}
+      CUTPACT_SCAN: ${CUTPACT_SCAN:-precise}
+      CUTPACT_HOSTS: ${CUTPACT_HOSTS:-127.0.0.1,localhost}
+      CUTPACT_PUBLIC_ORIGIN: ${CUTPACT_PUBLIC_ORIGIN:-}
+      CUTPACT_SECURE_COOKIE: ${CUTPACT_SECURE_COOKIE:-0}
+    volumes:
+      - studio-data:/var/lib/cutpact
+      - ./models:/opt/models:ro
+    read_only: true
+    tmpfs:
+      - /tmp:size=640m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    mem_limit: 4g
+volumes:
+  studio-data:

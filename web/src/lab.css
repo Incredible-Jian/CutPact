@@ -1,0 +1,236 @@
+.labIntro h3 {
+  font-size: 18px;
+  letter-spacing: -0.3px;
+}
+.labIntro p,
+.labTrack p,
+.labSmall,
+.labEnd {
+  color: #5e7067;
+  line-height: 1.65;
+  font-size: 13px;
+  margin-top: 6px;
+}
+.labBars {
+  display: grid;
+  gap: 11px;
+  margin: 20px 0 12px;
+}
+.labBar {
+  display: grid;
+  grid-template-columns: 101px 1fr 61px 48px;
+  gap: 11px;
+  align-items: center;
+  font-size: 13px;
+}
+.labBar > div {
+  background: #eef1ed;
+  border-radius: 4px;
+  height: 14px;
+  position: relative;
+  overflow: hidden;
+}
+.labBar i {
+  display: block;
+  height: 100%;
+  background: #a1b4a8;
+  border-radius: 4px;
+}
+.labBar.winner i {
+  background: #277454;
+}
+.labBar.winner b,
+.labBar.winner span {
+  color: var(--brand);
+  font-weight: 700;
+}
+.labBar time,
+.labBar b {
+  font-family: var(--mono);
+  font-size: 12px;
+  text-align: right;
+}
+.labBar time {
+  color: var(--weak);
+}
+.labSmall,
+.labTrack .labSmall,
+.labEnd {
+  font-size: 12px;
+  line-height: 1.65;
+}
+.labCases {
+  display: flex;
+  margin: 19px 0 12px;
+  gap: 5px;
+  border-top: 1px solid var(--rule);
+  padding-top: 17px;
+}
+.labCases button {
+  font-size: 13px;
+  border-radius: 7px;
+  color: var(--weak);
+  padding: 7px 12px;
+  border: 1px solid transparent;
+}
+.labCases button[aria-pressed='true'] {
+  background: #ecf5ec;
+  color: var(--brand);
+  font-weight: 630;
+}
+.labCases button:hover {
+  border-color: var(--line);
+}
+.replay {
+  display: grid;
+  grid-template-columns: 152px 1fr;
+  gap: 21px;
+  align-items: start;
+}
+.labMovie {
+  border-radius: 10px;
+  overflow: hidden;
+  background: #152c24;
+  color: white;
+}
+.labMovie video {
+  width: 100%;
+  aspect-ratio: 9/16;
+  display: block;
+}
+.labMovie > div {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 4px 6px;
+}
+.labMovie button {
+  width: 38px;
+  height: 28px;
+}
+.labTrack {
+  padding-top: 4px;
+  min-width: 0;
+}
+.labTrack .quiet {
+  font-size: 12px;
+}
+.labTrack p {
+  min-height: 40px;
+}
+.labTrack .actual {
+  padding: 8px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  border-radius: 7px;
+  background: #f4f6f2;
+  font-size: 12px;
+  margin: 11px 0;
+}
+.labTrack .found {
+  font-weight: 650;
+  color: #23734d;
+}
+.trackRow {
+  display: grid;
+  grid-template-columns: 91px 1fr 33px;
+  align-items: center;
+  gap: 11px;
+  font-size: 12px;
+  margin: 7px 0;
+}
+.trackRow .dots {
+  position: relative;
+  height: 23px;
+  background: linear-gradient(#dce4db, #dce4db) 0 center / 100% 1px no-repeat;
+}
+.trackRow .truth {
+  position: absolute;
+  display: block;
+  height: 100%;
+  min-width: 3px;
+  background: #ffbe88a6;
+  border-radius: 2px;
+}
+.dots button {
+  position: absolute;
+  margin-left: -5px;
+  width: 10px;
+  height: 10px;
+  background: #869e91;
+  border-radius: 50%;
+  top: 6.5px;
+  box-shadow: 0 0 0 1px white;
+  transition: transform 0.12s;
+}
+.dots button.hit {
+  background: #126444;
+}
+.dots button.now,
+.dots button:hover {
+  transform: scale(1.38);
+  border: 1px solid white;
+  z-index: 2;
+  background: var(--brand);
+}
+.trackRow small {
+  text-align: right;
+  font-size: 12px;
+}
+.labEnd {
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  margin-top: 18px;
+}
+@media (max-width: 590px) {
+  .labBar {
+    grid-template-columns: 83px 1fr 54px 40px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .labBar b,
+  .labBar time {
+    font-size: 11px;
+  }
+  .replay {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .labMovie {
+    width: 100%;
+  }
+  .labMovie video {
+    height: 216px;
+    object-fit: contain;
+  }
+  .labMovie > div {
+    max-width: 180px;
+    margin: auto;
+  }
+  .labTrack {
+    width: 100%;
+  }
+  .labCases {
+    gap: 1px;
+    justify-content: space-between;
+  }
+  .labCases button {
+    padding: 7px 5px;
+    font-size: 11px;
+  }
+  .labEnd {
+    flex-direction: column;
+    align-items: start;
+    gap: 7px;
+  }
+  .trackRow {
+    grid-template-columns: 82px 1fr 29px;
+    gap: 7px;
+  }
+  .labTrack .actual {
+    flex-wrap: wrap;
+  }
+}

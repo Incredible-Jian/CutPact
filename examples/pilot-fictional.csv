@@ -1,0 +1,7 @@
+campaign,clip,arm,reviewer,active_s,wait_s,truth,flagged
+A,01,manual,r1,93,0,e1|e2,e1
+A,01,assisted,r2,56,13,e1|e2,e1|e2
+A,02,assisted,r1,69,15,,fp1
+A,02,manual,r2,52,0,,
+B,01,manual,r2,64,0,e1,e1
+B,01,assisted,r1,47,18,e1,

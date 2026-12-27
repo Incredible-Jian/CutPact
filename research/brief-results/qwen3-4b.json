@@ -1,0 +1,713 @@
+{
+  "name": "cutpact-qwen",
+  "n": 16,
+  "rows": [
+    {
+      "text": "旁白记得提一句海盐苏打",
+      "expected": {
+        "kind": "require",
+        "target": "海盐苏打",
+        "channel": "speech",
+        "window": "all",
+        "seconds": 0
+      },
+      "local": {
+        "rules": [
+          {
+            "kind": "manual",
+            "target": "旁白记得提一句海盐苏打",
+            "channel": "human",
+            "window": "all",
+            "seconds": 0,
+            "quote": "旁白记得提一句海盐苏打",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "local",
+        "sent": 0,
+        "ms": 0,
+        "exact": false
+      },
+      "assisted": {
+        "rules": [
+          {
+            "kind": "require",
+            "target": "海盐苏打",
+            "channel": "speech",
+            "window": "all",
+            "seconds": 0,
+            "quote": "旁白记得提一句海盐苏打",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "model",
+        "sent": 1,
+        "ms": 6797,
+        "exact": true
+      }
+    },
+    {
+      "text": "配音里请带上清凉一夏",
+      "expected": {
+        "kind": "require",
+        "target": "清凉一夏",
+        "channel": "speech",
+        "window": "all",
+        "seconds": 0
+      },
+      "local": {
+        "rules": [
+          {
+            "kind": "manual",
+            "target": "配音里请带上清凉一夏",
+            "channel": "human",
+            "window": "all",
+            "seconds": 0,
+            "quote": "配音里请带上清凉一夏",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "local",
+        "sent": 0,
+        "ms": 0,
+        "exact": false
+      },
+      "assisted": {
+        "rules": [
+          {
+            "kind": "require",
+            "target": "清凉一夏",
+            "channel": "speech",
+            "window": "all",
+            "seconds": 0,
+            "quote": "配音里请带上清凉一夏",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "model",
+        "sent": 1,
+        "ms": 3485,
+        "exact": true
+      }
+    },
+    {
+      "text": "结尾 2 秒字幕写上去看看",
+      "expected": {
+        "kind": "require",
+        "target": "去看看",
+        "channel": "screen",
+        "window": "last",
+        "seconds": 2.0
+      },
+      "local": {
+        "rules": [
+          {
+            "kind": "manual",
+            "target": "结尾 2 秒字幕写上去看看",
+            "channel": "human",
+            "window": "all",
+            "seconds": 0,
+            "quote": "结尾 2 秒字幕写上去看看",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "local",
+        "sent": 0,
+        "ms": 0,
+        "exact": false
+      },
+      "assisted": {
+        "rules": [
+          {
+            "kind": "require",
+            "target": "结尾 2 秒字幕写上去看看",
+            "channel": "screen",
+            "window": "last",
+            "seconds": 2.0,
+            "quote": "结尾 2 秒字幕写上去看看",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "model",
+        "sent": 1,
+        "ms": 4265,
+        "exact": false
+      }
+    },
+    {
+      "text": "标题里别写史上最强",
+      "expected": {
+        "kind": "avoid",
+        "target": "史上最强",
+        "channel": "screen",
+        "window": "all",
+        "seconds": 0
+      },
+      "local": {
+        "rules": [
+          {
+            "kind": "manual",
+            "target": "标题里别写史上最强",
+            "channel": "human",
+            "window": "all",
+            "seconds": 0,
+            "quote": "标题里别写史上最强",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "local",
+        "sent": 0,
+        "ms": 16,
+        "exact": false
+      },
+      "assisted": {
+        "rules": [
+          {
+            "kind": "avoid",
+            "target": "史上最强",
+            "channel": "screen",
+            "window": "all",
+            "seconds": 0,
+            "quote": "标题里别写史上最强",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "model",
+        "sent": 1,
+        "ms": 3187,
+        "exact": true
+      }
+    },
+    {
+      "text": "片头前 3 秒打上每日鲜果这几个字",
+      "expected": {
+        "kind": "require",
+        "target": "每日鲜果",
+        "channel": "screen",
+        "window": "first",
+        "seconds": 3.0
+      },
+      "local": {
+        "rules": [
+          {
+            "kind": "manual",
+            "target": "片头前 3 秒打上每日鲜果这几个字",
+            "channel": "human",
+            "window": "all",
+            "seconds": 0,
+            "quote": "片头前 3 秒打上每日鲜果这几个字",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "local",
+        "sent": 0,
+        "ms": 0,
+        "exact": false
+      },
+      "assisted": {
+        "rules": [
+          {
+            "kind": "require",
+            "target": "每日鲜果",
+            "channel": "screen",
+            "window": "first",
+            "seconds": 3.0,
+            "quote": "片头前 3 秒打上每日鲜果这几个字",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "model",
+        "sent": 1,
+        "ms": 3516,
+        "exact": true
+      }
+    },
+    {
+      "text": "不准在口播里讲绝对安全",
+      "expected": {
+        "kind": "avoid",
+        "target": "绝对安全",
+        "channel": "speech",
+        "window": "all",
+        "seconds": 0
+      },
+      "local": {
+        "rules": [
+          {
+            "kind": "manual",
+            "target": "不准在口播里讲绝对安全",
+            "channel": "human",
+            "window": "all",
+            "seconds": 0,
+            "quote": "不准在口播里讲绝对安全",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "local",
+        "sent": 0,
+        "ms": 0,
+        "exact": false
+      },
+      "assisted": {
+        "rules": [
+          {
+            "kind": "avoid",
+            "target": "绝对安全",
+            "channel": "speech",
+            "window": "all",
+            "seconds": 0,
+            "quote": "不准在口播里讲绝对安全",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "model",
+        "sent": 1,
+        "ms": 3328,
+        "exact": true
+      }
+    },
+    {
+      "text": "请在屏幕上挂上新品上市",
+      "expected": {
+        "kind": "require",
+        "target": "新品上市",
+        "channel": "screen",
+        "window": "all",
+        "seconds": 0
+      },
+      "local": {
+        "rules": [
+          {
+            "kind": "manual",
+            "target": "请在屏幕上挂上新品上市",
+            "channel": "human",
+            "window": "all",
+            "seconds": 0,
+            "quote": "请在屏幕上挂上新品上市",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "local",
+        "sent": 0,
+        "ms": 0,
+        "exact": false
+      },
+      "assisted": {
+        "rules": [
+          {
+            "kind": "require",
+            "target": "新品上市",
+            "channel": "screen",
+            "window": "all",
+            "seconds": 0,
+            "quote": "请在屏幕上挂上新品上市",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "model",
+        "sent": 1,
+        "ms": 3500,
+        "exact": true
+      }
+    },
+    {
+      "text": "从旁白里去掉永久有效这种说法",
+      "expected": {
+        "kind": "avoid",
+        "target": "永久有效",
+        "channel": "speech",
+        "window": "all",
+        "seconds": 0
+      },
+      "local": {
+        "rules": [
+          {
+            "kind": "manual",
+            "target": "从旁白里去掉永久有效这种说法",
+            "channel": "human",
+            "window": "all",
+            "seconds": 0,
+            "quote": "从旁白里去掉永久有效这种说法",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "local",
+        "sent": 0,
+        "ms": 0,
+        "exact": false
+      },
+      "assisted": {
+        "rules": [
+          {
+            "kind": "avoid",
+            "target": "永久有效",
+            "channel": "speech",
+            "window": "all",
+            "seconds": 0,
+            "quote": "从旁白里去掉永久有效这种说法",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "model",
+        "sent": 1,
+        "ms": 3344,
+        "exact": true
+      }
+    },
+    {
+      "text": "镜头色调再温暖一些",
+      "expected": {
+        "kind": "manual",
+        "target": "镜头色调再温暖一些",
+        "channel": "human",
+        "window": "all",
+        "seconds": 0
+      },
+      "local": {
+        "rules": [
+          {
+            "kind": "manual",
+            "target": "镜头色调再温暖一些",
+            "channel": "human",
+            "window": "all",
+            "seconds": 0,
+            "quote": "镜头色调再温暖一些",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "local",
+        "sent": 0,
+        "ms": 0,
+        "exact": true
+      },
+      "assisted": {
+        "rules": [
+          {
+            "kind": "manual",
+            "target": "镜头色调再温暖一些",
+            "channel": "human",
+            "window": "all",
+            "seconds": 0,
+            "quote": "镜头色调再温暖一些",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "model",
+        "sent": 1,
+        "ms": 3640,
+        "exact": true
+      }
+    },
+    {
+      "text": "不要有廉价感",
+      "expected": {
+        "kind": "manual",
+        "target": "不要有廉价感",
+        "channel": "human",
+        "window": "all",
+        "seconds": 0
+      },
+      "local": {
+        "rules": [
+          {
+            "kind": "manual",
+            "target": "不要有廉价感",
+            "channel": "human",
+            "window": "all",
+            "seconds": 0,
+            "quote": "不要有廉价感",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "local",
+        "sent": 0,
+        "ms": 0,
+        "exact": true
+      },
+      "assisted": {
+        "rules": [
+          {
+            "kind": "manual",
+            "target": "不要有廉价感",
+            "channel": "human",
+            "window": "all",
+            "seconds": 0,
+            "quote": "不要有廉价感",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "fallback",
+        "sent": 1,
+        "ms": 3250,
+        "exact": true
+      }
+    },
+    {
+      "text": "全片时长不超过 18 秒",
+      "expected": {
+        "kind": "duration",
+        "target": "18",
+        "channel": "file",
+        "window": "all",
+        "seconds": 0
+      },
+      "local": {
+        "rules": [
+          {
+            "kind": "duration",
+            "target": "18",
+            "channel": "file",
+            "window": "all",
+            "seconds": 0,
+            "quote": "全片时长不超过 18 秒",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "local",
+        "sent": 0,
+        "ms": 0,
+        "exact": true
+      },
+      "assisted": {
+        "rules": [
+          {
+            "kind": "duration",
+            "target": "18",
+            "channel": "file",
+            "window": "all",
+            "seconds": 0,
+            "quote": "全片时长不超过 18 秒",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "local",
+        "sent": 0,
+        "ms": 0,
+        "exact": true
+      }
+    },
+    {
+      "text": "到手价 29.9 元，画面与口播要一致",
+      "expected": {
+        "kind": "price",
+        "target": "29.9",
+        "channel": "both",
+        "window": "all",
+        "seconds": 0
+      },
+      "local": {
+        "rules": [
+          {
+            "kind": "price",
+            "target": "29.9",
+            "channel": "both",
+            "window": "all",
+            "seconds": 0,
+            "quote": "到手价 29.9 元，画面与口播要一致",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "local",
+        "sent": 0,
+        "ms": 0,
+        "exact": true
+      },
+      "assisted": {
+        "rules": [
+          {
+            "kind": "price",
+            "target": "29.9",
+            "channel": "both",
+            "window": "all",
+            "seconds": 0,
+            "quote": "到手价 29.9 元，画面与口播要一致",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "local",
+        "sent": 0,
+        "ms": 0,
+        "exact": true
+      }
+    },
+    {
+      "text": "口播不要出现「稳赚」",
+      "expected": {
+        "kind": "avoid",
+        "target": "稳赚",
+        "channel": "speech",
+        "window": "all",
+        "seconds": 0
+      },
+      "local": {
+        "rules": [
+          {
+            "kind": "avoid",
+            "target": "稳赚",
+            "channel": "speech",
+            "window": "all",
+            "seconds": 0,
+            "quote": "口播不要出现「稳赚」",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "local",
+        "sent": 0,
+        "ms": 0,
+        "exact": true
+      },
+      "assisted": {
+        "rules": [
+          {
+            "kind": "avoid",
+            "target": "稳赚",
+            "channel": "speech",
+            "window": "all",
+            "seconds": 0,
+            "quote": "口播不要出现「稳赚」",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "local",
+        "sent": 0,
+        "ms": 0,
+        "exact": true
+      }
+    },
+    {
+      "text": "最后 2 秒屏幕显示「点击预约」",
+      "expected": {
+        "kind": "require",
+        "target": "点击预约",
+        "channel": "screen",
+        "window": "last",
+        "seconds": 2.0
+      },
+      "local": {
+        "rules": [
+          {
+            "kind": "require",
+            "target": "点击预约",
+            "channel": "screen",
+            "window": "last",
+            "seconds": 2.0,
+            "quote": "最后 2 秒屏幕显示「点击预约」",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "local",
+        "sent": 0,
+        "ms": 0,
+        "exact": true
+      },
+      "assisted": {
+        "rules": [
+          {
+            "kind": "require",
+            "target": "点击预约",
+            "channel": "screen",
+            "window": "last",
+            "seconds": 2.0,
+            "quote": "最后 2 秒屏幕显示「点击预约」",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "local",
+        "sent": 0,
+        "ms": 0,
+        "exact": true
+      }
+    },
+    {
+      "text": "封面需要设计师签字确认",
+      "expected": {
+        "kind": "manual",
+        "target": "封面需要设计师签字确认",
+        "channel": "human",
+        "window": "all",
+        "seconds": 0
+      },
+      "local": {
+        "rules": [
+          {
+            "kind": "manual",
+            "target": "封面需要设计师签字确认",
+            "channel": "human",
+            "window": "all",
+            "seconds": 0,
+            "quote": "封面需要设计师签字确认",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "local",
+        "sent": 0,
+        "ms": 0,
+        "exact": true
+      },
+      "assisted": {
+        "rules": [
+          {
+            "kind": "manual",
+            "target": "封面需要设计师签字确认",
+            "channel": "human",
+            "window": "all",
+            "seconds": 0,
+            "quote": "封面需要设计师签字确认",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "fallback",
+        "sent": 1,
+        "ms": 4360,
+        "exact": true
+      }
+    },
+    {
+      "text": "画幅 9:16",
+      "expected": {
+        "kind": "ratio",
+        "target": "9:16",
+        "channel": "file",
+        "window": "all",
+        "seconds": 0
+      },
+      "local": {
+        "rules": [
+          {
+            "kind": "ratio",
+            "target": "9:16",
+            "channel": "file",
+            "window": "all",
+            "seconds": 0,
+            "quote": "画幅 9:16",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "local",
+        "sent": 0,
+        "ms": 15,
+        "exact": true
+      },
+      "assisted": {
+        "rules": [
+          {
+            "kind": "ratio",
+            "target": "9:16",
+            "channel": "file",
+            "window": "all",
+            "seconds": 0,
+            "quote": "画幅 9:16",
+            "severity": "blocking"
+          }
+        ],
+        "mode": "local",
+        "sent": 0,
+        "ms": 0,
+        "exact": true
+      }
+    }
+  ],
+  "local_exact": 8,
+  "assisted_exact": 15,
+  "sent": 11
+}

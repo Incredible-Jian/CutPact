@@ -1,0 +1,724 @@
+@media (min-width: 1550px) {
+  .reviewGrid {
+    grid-template-columns: minmax(0, 1.54fr) minmax(470px, 1fr);
+  }
+  .findingTop {
+    min-height: 55px;
+  }
+}
+@media (max-width: 1180px) {
+  :root {
+    --edge: 26px;
+  }
+  .reviewGrid {
+    gap: 15px;
+    grid-template-columns: minmax(0, 1.25fr) minmax(413px, 1fr);
+  }
+  .tabs {
+    gap: 16px;
+    padding: 0 14px;
+  }
+  .tabs button {
+    font-size: 13px;
+  }
+  .checkScroll {
+    padding-inline: 12px;
+  }
+  .listTools {
+    padding-inline: 14px;
+  }
+  .focusTime {
+    font-size: 11px;
+  }
+  .frameMeta {
+    left: 14px;
+  }
+  .viewToggles {
+    right: 12px;
+  }
+  .viewToggles span {
+    display: none;
+  }
+  .reviewTools {
+    gap: 7px;
+  }
+  .versionSwitch {
+    margin-right: 3px;
+  }
+  .eItem {
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 960px) and (min-width: 821px) {
+  :root {
+    --edge: 18px;
+  }
+  .reviewGrid {
+    grid-template-columns: minmax(0, 1fr) minmax(388px, 0.98fr);
+    gap: 13px;
+  }
+  .reviewTools .btn {
+    padding-inline: 10px;
+  }
+  .titleLine {
+    gap: 8px;
+  }
+  .titleLine h1 {
+    font-size: 19px;
+  }
+  .titleLine .pill {
+    padding: 3px 6px;
+    font-size: 11px;
+  }
+  .fileLine {
+    gap: 6px;
+    font-size: 11px;
+  }
+  .frameMeta {
+    display: none;
+  }
+  .frameCount {
+    display: none;
+  }
+  .viewToggles {
+    flex-direction: column;
+  }
+  .focusTime {
+    bottom: 10px;
+    left: 10px;
+    font-size: 0;
+    gap: 0;
+    padding: 7px;
+  }
+  .playerFoot {
+    padding: 13px 15px;
+  }
+  .leftPlay,
+  .rightPlay {
+    gap: 4px;
+  }
+  .timer {
+    font-size: 11px;
+    margin-left: 2px;
+  }
+  .listTools {
+    padding-inline: 11px;
+  }
+  .filters button {
+    padding-inline: 7px;
+  }
+  .findingBody {
+    padding-inline: 11px;
+  }
+  .tabs {
+    gap: 10px;
+  }
+  .tabs button {
+    font-size: 13px;
+    gap: 5px;
+  }
+}
+@media (max-height: 810px) and (min-width: 821px) {
+  :root {
+    --nav: 58px;
+  }
+  .reviewTop {
+    min-height: 86px;
+    padding-block: 16px;
+  }
+  .reviewGrid {
+    height: clamp(548px, calc(100dvh - 190px), 690px);
+  }
+  .tabs button {
+    height: 47px;
+  }
+  .listTools {
+    padding-block: 10px 9px;
+  }
+  .findingTop {
+    min-height: 44px;
+    padding-block: 10px;
+  }
+  .findingBody {
+    padding-bottom: 10px;
+  }
+  .eItem {
+    padding-block: 8px;
+  }
+  .eItem strong {
+    font-size: 23px;
+  }
+  .eItem strong.textEvidence {
+    font-size: 14px;
+  }
+  .cardEnd {
+    margin-top: 7px;
+  }
+  .findingReason,
+  .evidenceRows {
+    margin-bottom: 8px;
+  }
+  .panelFoot {
+    padding-block: 12px;
+  }
+  .playerFoot {
+    padding-block: 12px;
+  }
+  .timeline {
+    margin-top: 13px;
+    height: 31px;
+  }
+  .reviewFoot {
+    padding-block: 12px;
+  }
+}
+@media (max-width: 960px) {
+  .navRight .labBtn span {
+    display: none;
+  }
+  .navRight .labBtn {
+    padding: 6px;
+    min-width: 25px;
+  }
+}
+@media (max-width: 820px) {
+  :root {
+    --edge: 20px;
+    --nav: 60px;
+  }
+  .navLeft,
+  .navRight {
+    gap: 8px;
+  }
+  .navRight .guideBtn {
+    margin-right: 3px;
+  }
+  .navDivider,
+  .navItem,
+  .guideBtn span {
+    display: none;
+  }
+  .brand strong,
+  .brand b {
+    font-size: 18px;
+  }
+  .brand img {
+    width: 31px;
+    height: 31px;
+  }
+  .reviewTop {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 19px 0 15px;
+    min-height: auto;
+  }
+  .reviewTools {
+    gap: 9px;
+  }
+  .reviewTools .versionSwitch {
+    margin-right: auto;
+  }
+  .reviewGrid {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    gap: 15px;
+  }
+  .player {
+    height: clamp(485px, 64vh, 650px);
+    border-radius: 14px;
+    flex-shrink: 0;
+  }
+  .player.full,
+  .player:fullscreen {
+    height: 100dvh;
+  }
+  .inspector {
+    border-radius: 14px;
+    min-height: 415px;
+  }
+  .checkScroll,
+  .innerScroll {
+    overflow: visible;
+  }
+  .reviewFoot {
+    flex-direction: column;
+    gap: 12px;
+    align-items: start;
+    padding-block: 14px 28px;
+  }
+  .reviewFoot .nextVersion {
+    align-self: flex-end;
+  }
+  .tabs {
+    justify-content: space-around;
+    padding-inline: 11px;
+    gap: 8px;
+  }
+  .tabs button {
+    font-size: 14px;
+    height: 51px;
+  }
+  .listTools {
+    padding-block: 13px;
+  }
+  .frameMeta span {
+    font-size: 11px;
+  }
+  .timeline {
+    height: 29px;
+    margin-top: 13px;
+  }
+  .playerFoot {
+    padding-block: 13px;
+  }
+  .panelFoot {
+    padding-inline: 16px;
+  }
+  .statRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 17px 0;
+  }
+  .statRow > div {
+    padding: 14px 15px;
+  }
+  .statRow b {
+    font-size: 21px;
+  }
+  .project > .spread {
+    align-items: start;
+    flex-direction: column;
+  }
+  .projectBtns {
+    align-self: flex-end;
+    gap: 7px;
+  }
+  .project {
+    padding: 19px;
+  }
+  .versionRows {
+    margin-top: 12px;
+  }
+  .library {
+    padding-top: 24px;
+  }
+  .ruleFields {
+    grid-template-columns: 22px 1fr 1.1fr 30px;
+  }
+  .ruleFields select:nth-of-type(2) {
+    grid-column: 2/4;
+    grid-row: 2;
+  }
+  .ruleFields button {
+    grid-row: 1;
+    grid-column: 4;
+  }
+}
+@media (max-width: 545px) {
+  :root {
+    --edge: 13px;
+    --nav: 55px;
+  }
+  .navRight .btn {
+    height: 31px;
+    border-radius: 8px;
+    padding: 0 10px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .navRight a.btn {
+    font-size: 0;
+    gap: 0;
+    width: 31px;
+    padding: 0;
+  }
+  .navRight a.btn svg:last-child,
+  .installBtn svg:last-child {
+    display: none;
+  }
+  .navRight .guideBtn {
+    height: 32px;
+    width: 24px;
+  }
+  .navRight .accountBtn span:not(.avatar) {
+    max-width: 77px;
+  }
+  .brand {
+    gap: 6px;
+  }
+  .brand strong,
+  .brand b {
+    font-size: 17px;
+  }
+  .brand b {
+    margin-left: -2px;
+  }
+  .brand img {
+    width: 28px;
+    height: 28px;
+  }
+  h1 {
+    font-size: 19px;
+    letter-spacing: -0.45px;
+  }
+  .titleLine {
+    gap: 7px;
+  }
+  .titleGroup {
+    gap: 8px;
+  }
+  .titleLine .pill {
+    font-size: 10px;
+    padding: 3px 7px;
+    gap: 5px;
+  }
+  .titleLine .pill i {
+    height: 5px;
+    width: 5px;
+  }
+  .fileLine {
+    font-size: 11px;
+    margin-top: 5px;
+  }
+  .reviewTop {
+    gap: 11px;
+    padding: 15px 1px 12px;
+  }
+  .reviewTools {
+    gap: 6px;
+  }
+  .reviewTools .btn {
+    height: 33px;
+    font-size: 12px;
+    padding-inline: 10px;
+    gap: 5px;
+  }
+  .reviewTools .btn svg {
+    width: 14px;
+  }
+  .versionSwitch {
+    gap: 2px;
+    padding: 3px;
+    border-radius: 8px;
+  }
+  .versionSwitch button {
+    font-size: 12px;
+    min-width: 33px;
+    padding-inline: 7px;
+    min-height: 27px;
+  }
+  .reviewGrid {
+    gap: 12px;
+  }
+  .player {
+    height: clamp(368px, 52svh, 480px);
+  }
+  .playerFoot {
+    padding: 11px 14px 12px;
+  }
+  .leftPlay,
+  .rightPlay {
+    gap: 5px;
+  }
+  .transport button {
+    width: 24px;
+    height: 24px;
+  }
+  .transport button.playButton {
+    width: 27px;
+    height: 27px;
+    margin-right: 1px;
+  }
+  .transport .step svg {
+    width: 15px;
+  }
+  .timer {
+    font-size: 11px;
+    margin-left: 2px;
+  }
+  .timer em {
+    padding-inline: 5px;
+  }
+  .timeline {
+    height: 25px;
+    margin-top: 12px;
+  }
+  .ruler {
+    font-size: 9px;
+    margin-top: 5px;
+  }
+  .wave {
+    gap: 1px;
+  }
+  .frameMeta {
+    display: none;
+  }
+  .viewToggles {
+    top: 10px;
+    right: 9px;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .viewToggles button {
+    height: 29px;
+    width: 30px;
+    justify-content: center;
+    padding: 0;
+    font-size: 11px;
+  }
+  .focusTime {
+    left: 9px;
+    bottom: 10px;
+    padding: 6px;
+    font-size: 0;
+    gap: 0;
+  }
+  .frameCount {
+    right: 10px;
+    bottom: 14px;
+    font-size: 10px;
+  }
+  .tabs {
+    gap: 4px;
+    padding-inline: 7px;
+  }
+  .tabs button {
+    font-size: 13px;
+    gap: 5px;
+    height: 47px;
+    padding-inline: 3px;
+  }
+  .tabs svg {
+    width: 15px;
+  }
+  .listTools {
+    padding: 11px 10px;
+  }
+  .filters button {
+    padding: 6px 7px;
+    gap: 4px;
+    font-size: 11px;
+  }
+  .filters button b,
+  .listTools .quiet {
+    font-size: 11px;
+  }
+  .checkScroll {
+    padding-inline: 9px;
+  }
+  .findingTop {
+    padding: 11px 9px;
+    min-height: 47px;
+    gap: 7px;
+  }
+  .findingTop b {
+    font-size: 13px;
+  }
+  .findingTop small {
+    font-size: 11px;
+  }
+  .findingBody {
+    padding: 0 10px 11px;
+  }
+  .findingReason {
+    font-size: 12px;
+    margin: 0 0 10px;
+  }
+  .evidenceRows {
+    gap: 7px;
+  }
+  .eItem {
+    padding: 9px;
+  }
+  .eItem .spread {
+    font-size: 11px;
+  }
+  .eItem .snapAt {
+    font-size: 10px;
+    gap: 1px;
+  }
+  .eItem .snapAt svg {
+    display: none;
+  }
+  .eItem strong {
+    font-size: 23px;
+  }
+  .eItem strong.textEvidence {
+    font-size: 14px;
+  }
+  .innerScroll {
+    padding: 14px;
+  }
+  .metrics {
+    gap: 6px;
+  }
+  .metrics > div {
+    padding: 10px 8px;
+  }
+  .metrics b {
+    font-size: 16px;
+  }
+  .metrics span {
+    font-size: 10px;
+  }
+  .panelFoot {
+    padding: 13px 12px;
+  }
+  .panelFoot .btn {
+    font-size: 12px;
+    padding-inline: 11px;
+  }
+  .reviewFoot {
+    font-size: 11px;
+    line-height: 1.7;
+  }
+  .footHash {
+    font-size: 11px;
+  }
+  .modal {
+    width: calc(100vw - 20px);
+  }
+  .modalHead {
+    padding: 13px 15px 12px 17px;
+  }
+  .modalBody {
+    padding: 17px 16px 20px;
+  }
+  .modalHead h2 {
+    font-size: 17px;
+  }
+  .choices button {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+  .rowText {
+    gap: 10px;
+  }
+  .rowText strong {
+    font-size: 13px;
+  }
+  .actionsRow {
+    align-items: start;
+    flex-direction: column;
+  }
+  .actionsRow .btn {
+    align-self: flex-end;
+  }
+  .actionsRow .hint {
+    margin-bottom: 0;
+  }
+  .ruleMore {
+    flex-wrap: wrap;
+    margin-left: 0;
+  }
+  .ruleEditor {
+    padding: 9px;
+  }
+  .ruleFields {
+    gap: 6px;
+    grid-template-columns: 21px 1.3fr 1fr 24px;
+  }
+  .ruleFields .icon {
+    width: 25px;
+  }
+  .ruleEditor > .hint {
+    margin-left: 0;
+  }
+  .ruleEditor select,
+  .ruleEditor input:not([type='checkbox']) {
+    font-size: 12px;
+  }
+  .health {
+    flex-direction: column;
+    gap: 3px;
+    align-items: start;
+  }
+  .health span {
+    font-size: 11px;
+  }
+  .statRow b {
+    font-size: 18px;
+  }
+  .statRow small,
+  .statRow span {
+    font-size: 11px;
+  }
+  .project {
+    padding: 15px;
+  }
+  .projectName h3 {
+    font-size: 15px;
+  }
+  .projectName p {
+    font-size: 11px;
+  }
+  .projectIcon {
+    width: 34px;
+    height: 34px;
+  }
+  .versionRows .rowText {
+    gap: 7px;
+  }
+  .versionRows .rowText p {
+    font-size: 10px;
+  }
+  .versionRows .pill {
+    font-size: 10px;
+  }
+  .versionTag {
+    font-size: 10px;
+    padding: 3px 4px;
+  }
+  .queue {
+    padding: 25px 15px;
+  }
+  .queue .actions {
+    flex-wrap: wrap;
+  }
+  .caption {
+    font-size: 13px;
+  }
+}
+@media (max-width: 370px) {
+  .leftPlay .step {
+    display: none;
+  }
+  .titleLine h1 {
+    font-size: 16px;
+  }
+  .navRight {
+    gap: 3px;
+  }
+  .navRight .guideBtn {
+    display: none;
+  }
+  .brand b {
+    font-size: 16px;
+  }
+  .eItem .spread .inline svg {
+    display: none;
+  }
+  .eItem .snapAt {
+    font-size: 9px;
+  }
+  .tabs button {
+    font-size: 12px;
+  }
+  .listTools .quiet svg {
+    display: none;
+  }
+  .health span {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

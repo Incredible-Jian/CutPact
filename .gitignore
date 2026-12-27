@@ -30,3 +30,5 @@ models/
 *.tar.gz
 *.whl
 .envrc
+delivery/
+.runtime/
