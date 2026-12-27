@@ -47,6 +47,8 @@ Remove-Item Env:CUTPACT_TEST_URL
 
 ### 打包自托管工作台
 
+独立试点表位于 `examples/pilot-workbench.html`，无构建步骤。安装上述浏览器依赖后，从仓库根目录运行 `node web/check-pilot.cjs`。使用已安装 Chrome 时将 `CUTPACT_CHROME` 设为 `chrome`。如需指定 Python 解释器，将 `CUTPACT_TEST_PYTHON` 设为完整路径。测试使用离线浏览器验证两份任务单、录入、回读、错误表拒绝、打印行为和成本试算，调用 `scripts.pilot_metrics` 独立核对结果。
+
 发布包由 `python -m scripts.package_release --output .studio/release-build` 构建。使用干净的已提交版本，先完成上述构建和测试，并选择尚不存在的输出目录。脚本从当前 Git 提交和已编译前端组包，独立核对样例报告的初检、补查与原片摘要。工作台、离线交互样片和审阅样例的 SHA-256 均在同一个清单中。
 
 如要重建逐帧演示，在干净的工作副本上运行 `python -m scripts.build_replays`。已有记录的版本、源片摘要和长度必须一致才会跳过。构建器拒绝替换不匹配的记录。需要更换公开素材时，保留旧记录副本并为新素材准备空输出目录。与评测分开核对 `tests/test_replays.py` 和 `tests/test_research.py`。

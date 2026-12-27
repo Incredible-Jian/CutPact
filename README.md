@@ -86,6 +86,19 @@ python -m cutpact
 
 Docker Compose、反向代理、离线模型、备份和故障恢复参见[运行手册](docs/OPERATIONS.md)。自托管版默认为单机小团队试点，先阅读[安全边界](SECURITY.md)。
 
+## 给第一支试用团队
+
+[下载离线试点评估表](https://github.com/Incredible-Jian/CutPact/raw/refs/heads/main/examples/pilot-workbench.html) · [字段与试点方法](docs/PILOT.md) · [源文件](examples/pilot-workbench.html)
+
+用 Chrome 或 Edge 打开保存的 HTML。先为两位审核人生成独立任务单，协调人再把每支片的两份记录配对。可导入导出 CSV、逐条查新增漏检、分开计算操作与等待时间，并按自己填的假设试算成本。关闭前先导出，表内不需要客户原片。这个独立配套文件随主分支提供。
+
+<details>
+<summary>查看为什么两组召回率相同，仍可能新增漏检</summary>
+
+![离线试点表展示虚构记录，两组召回率相同，辅助组多找到一项又漏掉另一项](docs/images/pilot.png)
+
+</details>
+
 ## 为什么要专门研究选帧
 
 一条短片可能有数百帧，错误价格只闪一瞬。在第一批低难度片上，旧策略看起来很好。换成小字和快速切换的 60 支难例后，旧策略只定位到 10/40 个目标。复盘发现这 30 次漏检都出在取帧阶段。于是增加逐帧低清扫描，寻找短时出现的局部笔画变化，再用新一批数据验证。

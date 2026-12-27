@@ -57,6 +57,7 @@ jobs:
           python -m scripts.offline_demo
           export CUTPACT_TEST_URL="$(python -c 'from pathlib import Path;print(Path("delivery/offline/CutPact-offline-demo.html").resolve().as_uri())')"
           npm --prefix web test
+          node web/check-pilot.cjs
       - name: Assemble the three release archives and verify their hashes
         run: |
           python -m scripts.package_release --output delivery/ci

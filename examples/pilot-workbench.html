@@ -1,0 +1,1678 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'"
+    />
+    <title>帧契 · 双人试点评估</title>
+    <style>
+      :root {
+        --ink: #153b32;
+        --leaf: #12664f;
+        --mute: #50675e;
+        --line: #d8e3db;
+        --hot: #a43820;
+        --pale: #ecf2ea;
+        --white: #fff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        background: #f4f6f2;
+        color: var(--ink);
+        margin: 0;
+        font:
+          14px/1.6 system-ui,
+          'Microsoft YaHei',
+          sans-serif;
+      }
+      button,
+      input,
+      textarea {
+        color: inherit;
+        font: inherit;
+      }
+      button {
+        border: 1px solid #cedbd1;
+        background: white;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.4;
+        cursor: pointer;
+        padding: 9px 14px;
+        border-radius: 9px;
+      }
+      button:hover {
+        border-color: var(--leaf);
+        background: #f1f7ef;
+      }
+      button:disabled {
+        opacity: 0.48;
+        cursor: default;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      textarea:focus-visible,
+      [tabindex]:focus-visible {
+        outline: 3px solid #749c86;
+        outline-offset: 2px;
+      }
+      .primary {
+        background: var(--ink);
+        color: white;
+        border-color: var(--ink);
+      }
+      .primary:hover {
+        background: #1c5a47;
+      }
+      .quiet {
+        background: transparent;
+        border-color: transparent;
+        color: var(--leaf);
+        font-size: 13px;
+        padding: 6px 3px;
+      }
+      .limit {
+        width: min(1200px, 94%);
+        margin: 0 auto;
+      }
+      .bar,
+      footer {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      .brand,
+      .actions,
+      .legend {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 9px;
+      }
+      header {
+        background: white;
+        border-bottom: 1px solid var(--line);
+      }
+      header .bar {
+        min-height: 68px;
+        padding: 12px 0;
+      }
+      .brand {
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: -0.3px;
+      }
+      .brand span {
+        font-size: 14px;
+        color: var(--mute);
+        font-weight: 550;
+      }
+      .divider {
+        width: 1px;
+        height: 20px;
+        background: var(--line);
+        margin: 0 5px;
+      }
+      .local {
+        font-size: 12px;
+        color: #466257;
+        margin-right: 8px;
+      }
+      .intro {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        align-items: end;
+        justify-content: space-between;
+        padding: 28px 0 18px;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      ol {
+        margin: 0;
+      }
+      h1 {
+        font-size: 31px;
+        letter-spacing: -1.2px;
+        line-height: 1.4;
+        margin: 5px 0 7px;
+      }
+      h2 {
+        font-size: 18px;
+        letter-spacing: -0.25px;
+      }
+      h3 {
+        font-size: 15px;
+      }
+      p,
+      li {
+        color: var(--mute);
+      }
+      .eyebrow {
+        font-family: Consolas, monospace;
+        color: #36735c;
+        font-size: 12px;
+        letter-spacing: 1px;
+      }
+      .tools {
+        padding-bottom: 2px;
+      }
+      .status {
+        min-height: 45px;
+        font-size: 13px;
+        color: var(--mute);
+        margin-bottom: 11px;
+      }
+      .pill {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 7px;
+        background: #e1efe7;
+        color: #145c42;
+      }
+      .demo {
+        background: #fff0d4;
+        color: #8c5017;
+      }
+      #feedback:not(:empty),
+      .error:not(:empty) {
+        padding: 11px 14px;
+        border-radius: 8px;
+        background: #ffece6;
+        color: #973920;
+        margin-bottom: 15px;
+        font-weight: 550;
+      }
+      #dirty {
+        font-size: 12px;
+        color: #8b4e16;
+      }
+      .summary {
+        border-radius: 17px;
+        padding: 24px 27px 15px;
+        background: #113c31;
+        color: white;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr 1fr 1fr;
+      }
+      .metrics > div {
+        padding: 0 7px 0 26px;
+        border-left: 1px solid #41665a;
+      }
+      .metrics > div:first-child {
+        padding-left: 0;
+        border-left: none;
+      }
+      .metrics span {
+        color: #e4f1e7;
+        font-weight: 550;
+      }
+      .metrics strong {
+        display: block;
+        font-size: 35px;
+        line-height: 1.35;
+        letter-spacing: -1px;
+        margin: 5px 0 2px;
+        font-variant-numeric: tabular-nums;
+      }
+      .metrics small {
+        color: #b7d2c2;
+        font-size: 12px;
+      }
+      .metrics #saved,
+      .metrics #gain {
+        color: #ddff98;
+      }
+      .metrics #saved.danger {
+        color: #ffb292;
+      }
+      .metrics .danger {
+        color: #ffb292;
+      }
+      .insight {
+        font-size: 13px;
+        margin-top: 20px;
+        padding-top: 13px;
+        border-top: 1px solid #3b6456;
+        color: #d8e8de;
+      }
+      .split {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 17px;
+        margin: 18px auto;
+      }
+      .sheet {
+        background: white;
+        padding: 21px 24px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        min-width: 0;
+      }
+      .legend,
+      .hint,
+      .muted,
+      footer {
+        color: var(--mute);
+        font-size: 12.5px;
+      }
+      .legend {
+        gap: 6px;
+      }
+      .legend i {
+        height: 9px;
+        width: 9px;
+        border-radius: 3px;
+        display: inline-block;
+        background: #9bb09e;
+      }
+      .legend i + i {
+        background: #12664f;
+      }
+      .hint {
+        margin-top: 12px;
+        line-height: 1.7;
+      }
+      .line {
+        display: grid;
+        grid-template-columns: 97px 1fr;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 0;
+        border-bottom: 1px solid #ebefea;
+      }
+      .line:last-child {
+        border: none;
+      }
+      .line > span {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .barrow {
+        display: grid;
+        grid-template-columns: 1fr 72px;
+        align-items: center;
+        gap: 10px;
+        min-height: 20px;
+      }
+      .barrow strong {
+        font-size: 13px;
+        font-weight: 600;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .rail {
+        height: 9px;
+        background: #eff3ee;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .rail i {
+        display: block;
+        height: 100%;
+        border-radius: 4px;
+        min-width: 0;
+        background: #9bb09e;
+      }
+      .barrow + .barrow .rail i {
+        background: #12664f;
+      }
+      #graph {
+        padding-top: 6px;
+      }
+      .inputs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 11px 14px;
+        margin: 13px 0;
+      }
+      .inputs > * {
+        min-width: 0;
+      }
+      label {
+        display: block;
+        font-weight: 550;
+        color: #324f45;
+        font-size: 13px;
+      }
+      input,
+      textarea {
+        background: #fcfdfa;
+        border: 1px solid #cedbd1;
+        display: block;
+        width: 100%;
+        min-width: 0;
+        border-radius: 8px;
+        margin-top: 4px;
+        font-size: 14px;
+        line-height: 1.4;
+        padding: 8px 10px;
+        color: var(--ink);
+        font-weight: 500;
+      }
+      input::placeholder,
+      textarea::placeholder {
+        color: #687e75;
+      }
+      .bill {
+        background: #edf3e9;
+        border-radius: 11px;
+        padding: 12px 15px;
+        margin-top: 16px;
+      }
+      .bill span {
+        font-size: 13px;
+        color: #364f45;
+      }
+      .bill b {
+        display: block;
+        font-size: 24px;
+        letter-spacing: -0.45px;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+      }
+      .bill small {
+        font-size: 12px;
+        color: var(--mute);
+      }
+      .danger {
+        color: var(--hot);
+      }
+      .filter {
+        padding: 6px 11px;
+        font-size: 12px;
+      }
+      .filter[aria-pressed='true'] {
+        background: var(--pale);
+        color: #135b43;
+        border-color: var(--pale);
+      }
+      .table-wrap {
+        overflow: auto;
+        margin-top: 13px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        text-align: left;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      th {
+        background: #f0f4ee;
+        color: #4f625a;
+        font-weight: 600;
+      }
+      td,
+      th {
+        padding: 12px 13px;
+        border-bottom: 1px solid #e5ebe4;
+      }
+      td {
+        font-variant-numeric: tabular-nums;
+        max-width: 215px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        min-width: 98px;
+      }
+      td:last-child {
+        white-space: nowrap;
+      }
+      td:first-child {
+        font-weight: 650;
+      }
+      td button {
+        font-size: 12px;
+        padding: 4px 9px;
+        margin-right: 5px;
+      }
+      td.empty {
+        text-align: center;
+        padding: 26px;
+      }
+      .good {
+        color: #106248;
+        font-weight: 650;
+      }
+      .empty {
+        color: var(--mute);
+      }
+      footer {
+        padding: 20px 0 36px;
+      }
+      dialog {
+        width: min(94vw, 610px);
+        max-height: 92vh;
+        overflow: auto;
+        color: var(--ink);
+        padding: 24px 28px;
+        border: none;
+        border-radius: 17px;
+        box-shadow: 0 20px 70px #082b2333;
+      }
+      dialog::backdrop {
+        background: #082d2573;
+        backdrop-filter: blur(3px);
+      }
+      dialog .bar {
+        margin: 0 0 13px;
+      }
+      dialog p,
+      dialog li {
+        line-height: 1.8;
+        font-size: 13.5px;
+      }
+      dialog ol {
+        padding-left: 21px;
+      }
+      dialog li,
+      dialog p {
+        margin: 8px 0 11px;
+      }
+      dialog b {
+        color: var(--ink);
+      }
+      .end {
+        justify-content: flex-end;
+        margin-top: 17px;
+      }
+      .block {
+        display: block;
+        padding: 9px 12px;
+        background: var(--pale);
+        border-radius: 8px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      fieldset {
+        margin: 0;
+        padding: 8px 14px 14px;
+        min-width: 0;
+        border-radius: 11px;
+        border: 1px solid var(--line);
+      }
+      legend {
+        font-weight: 650;
+      }
+      fieldset label + label {
+        margin-top: 10px;
+      }
+      .error:not(:empty) {
+        margin-top: 13px;
+      }
+      #allocation:not(:empty) {
+        background: #edf3e9;
+        padding: 13px;
+        margin-top: 16px;
+        border-radius: 9px;
+      }
+      #allocation button {
+        margin: 3px 7px 0 0;
+      }
+      @media (max-width: 900px) {
+        .split {
+          grid-template-columns: 1fr;
+        }
+        .local {
+          display: none;
+        }
+        .metrics > div {
+          padding-left: 16px;
+        }
+        .metrics strong {
+          font-size: 30px;
+        }
+        .summary {
+          padding: 21px;
+        }
+        .intro {
+          gap: 12px;
+        }
+        .status {
+          gap: 7px;
+        }
+        .metrics small {
+          font-size: 11.5px;
+        }
+        .sheet {
+          padding: 19px;
+        }
+      }
+      @media (max-width: 640px) {
+        .limit {
+          width: 93%;
+        }
+        .brand {
+          font-size: 16px;
+        }
+        .brand span,
+        .divider {
+          display: none;
+        }
+        .brand svg {
+          width: 30px;
+          height: 30px;
+        }
+        header button,
+        .tools button {
+          font-size: 12px;
+          padding: 8px 10px;
+        }
+        header .bar {
+          gap: 7px;
+        }
+        .intro {
+          padding-top: 22px;
+        }
+        .intro h1 {
+          font-size: 25px;
+        }
+        .intro p {
+          font-size: 13px;
+        }
+        .tools {
+          gap: 6px;
+        }
+        .metrics {
+          grid-template-columns: 1fr 1fr;
+          gap: 18px 0;
+        }
+        .metrics > div:nth-child(odd) {
+          padding-left: 0;
+          border: 0;
+        }
+        .metrics > div {
+          padding-right: 2px;
+          padding-left: 12px;
+        }
+        .metrics span {
+          font-size: 12.5px;
+        }
+        .metrics strong {
+          font-size: 27px;
+        }
+        .metrics small {
+          display: block;
+          line-height: 1.4;
+        }
+        .summary {
+          padding: 19px 15px;
+        }
+        .insight {
+          margin-top: 14px;
+          font-size: 12.5px;
+        }
+        .sheet {
+          padding: 17px 15px;
+        }
+        .line {
+          grid-template-columns: 85px 1fr;
+          gap: 7px;
+        }
+        .line > span {
+          font-size: 12.5px;
+        }
+        .barrow {
+          grid-template-columns: 1fr 62px;
+          gap: 6px;
+        }
+        .barrow strong {
+          font-size: 12px;
+        }
+        .inputs {
+          gap: 10px;
+        }
+        label {
+          font-size: 12px;
+        }
+        .legend {
+          font-size: 12px;
+        }
+        .actions {
+          gap: 7px;
+        }
+        .bar {
+          gap: 7px;
+        }
+        h2 {
+          font-size: 16.5px;
+        }
+        .hint {
+          font-size: 12px;
+        }
+        .status {
+          font-size: 12px;
+        }
+        dialog {
+          padding: 18px;
+        }
+        #arms {
+          grid-template-columns: 1fr;
+        }
+        .bill b {
+          font-size: 21px;
+        }
+        td,
+        th {
+          padding: 9px 10px;
+        }
+        footer {
+          gap: 3px;
+        }
+      }
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      @media print {
+        * {
+          print-color-adjust: exact;
+          -webkit-print-color-adjust: exact;
+        }
+        body {
+          background: white;
+          font-size: 10pt;
+        }
+        .limit {
+          width: 100%;
+        }
+        header .bar {
+          padding: 0 0 6px;
+          min-height: 30px;
+        }
+        button,
+        .noprint,
+        .tools,
+        #feedback,
+        .local,
+        #dirty,
+        .intro p,
+        dialog {
+          display: none !important;
+        }
+        h1 {
+          font-size: 18pt;
+        }
+        .intro {
+          padding: 14px 0 4px;
+        }
+        .status {
+          min-height: 24px;
+          margin-bottom: 9px;
+        }
+        .summary {
+          padding: 13px 14px;
+        }
+        .metrics {
+          grid-template-columns: 1.08fr 1fr 1fr 1fr;
+          gap: 0;
+        }
+        .metrics > div {
+          padding-left: 10px;
+        }
+        .metrics strong {
+          font-size: 18pt;
+        }
+        .metrics span {
+          font-size: 9pt;
+        }
+        .metrics small {
+          font-size: 8pt;
+          line-height: 1.25;
+        }
+        .insight {
+          margin-top: 11px;
+          padding-top: 7px;
+          font-size: 9pt;
+        }
+        .split {
+          display: grid;
+          grid-template-columns: 1.1fr 1fr;
+          gap: 8px;
+          margin: 10px 0;
+        }
+        .sheet {
+          padding: 13px 12px;
+          border-radius: 10px;
+        }
+        h2 {
+          font-size: 12pt;
+        }
+        .legend,
+        .hint,
+        .muted,
+        .eyebrow,
+        .bill small {
+          font-size: 8pt;
+        }
+        .hint {
+          margin-top: 6px;
+        }
+        .barrow {
+          grid-template-columns: 1fr 50px;
+          gap: 4px;
+          min-height: 18px;
+        }
+        .barrow strong,
+        .line > span,
+        label {
+          font-size: 8pt;
+        }
+        .line {
+          grid-template-columns: 74px 1fr;
+          gap: 4px;
+          padding: 5px 0;
+        }
+        .inputs {
+          gap: 8px;
+          margin-top: 11px;
+        }
+        input {
+          font-size: 9pt;
+          padding: 6px;
+        }
+        .bill {
+          padding: 7px 10px;
+          margin-top: 9px;
+        }
+        .bill b {
+          font-size: 13pt;
+        }
+        .bill span {
+          font-size: 8pt;
+        }
+        .table-wrap {
+          overflow: visible;
+          margin-top: 6px;
+        }
+        table {
+          white-space: normal;
+          table-layout: fixed;
+          font-size: 8pt;
+        }
+        .table-wrap td,
+        .table-wrap th {
+          padding: 7px 4px;
+          min-width: 0;
+          overflow-wrap: anywhere;
+        }
+        tr,
+        .summary,
+        .split {
+          break-inside: avoid;
+        }
+        thead {
+          display: table-header-group;
+        }
+        footer {
+          font-size: 8pt;
+          padding: 12px 0;
+        }
+        .brand span,
+        .divider {
+          display: inline-block;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="limit bar">
+        <div class="brand">
+          <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+            <rect width="48" height="48" rx="13" fill="#123830" />
+            <path
+              d="M20 11h-6q-3 0-3 3v7m17-10h6q3 0 3 3v6M11 28v6q0 3 3 3h6m17-10v7q0 3-3 3h-6M18 24.2l4.3 4.3L31 19.7"
+              stroke="#e6ffaa"
+              stroke-width="3.2"
+              fill="none"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          帧契 CutPact
+          <span class="divider"></span>
+          <span>试点评估</span>
+        </div>
+        <div class="actions">
+          <span class="local">本机计算 · 关闭后清空</span>
+          <button id="help">填写指南</button>
+          <button id="print">打印报告</button>
+        </div>
+      </div>
+    </header>
+    <main class="limit">
+      <section class="intro">
+        <div>
+          <div class="eyebrow">PILOT REVIEW　 /　双人配对</div>
+          <h1>审片快了，漏掉的问题呢？</h1>
+          <p>每支片分给两位审核人，一人沿用原流程，另一人用帧契。对照独立裁定的事件清单，再看工时。</p>
+        </div>
+        <div class="actions tools">
+          <button id="allocate">分配任务</button>
+          <button id="blank">新建空表</button>
+          <button id="import">导入 CSV</button>
+          <input id="file" type="file" accept=".csv,text/csv" hidden />
+          <button class="primary" id="add">＋ 录入配对</button>
+        </div>
+      </section>
+      <div class="status bar">
+        <div class="actions">
+          <b class="pill" id="source"></b>
+          <span id="count"></span>
+        </div>
+        <div class="actions">
+          <span id="dirty"></span>
+          <button class="quiet" id="sample">查看虚构示例</button>
+          <button class="quiet" id="export">导出记录 ↓</button>
+        </div>
+      </div>
+      <div role="status" aria-live="polite" id="feedback"></div>
+      <section class="summary">
+        <div class="metrics">
+          <div>
+            <span>每片平均节省操作时间</span>
+            <strong id="saved">—</strong>
+            <small id="median"></small>
+          </div>
+          <div>
+            <span>辅助后新增漏检</span>
+            <strong id="lost">—</strong>
+            <small>原流程找到，辅助时漏掉</small>
+          </div>
+          <div>
+            <span>辅助后新增命中</span>
+            <strong id="gain">—</strong>
+            <small>原流程漏掉，辅助时找到</small>
+          </div>
+          <div>
+            <span>两组都漏掉</span>
+            <strong id="common">—</strong>
+            <small>对照独立真值共同漏检</small>
+          </div>
+        </div>
+        <div class="insight" id="signal"></div>
+      </section>
+      <div class="split">
+        <section class="sheet">
+          <div class="bar">
+            <h2>两种流程对比</h2>
+            <span class="legend">
+              <i></i>
+              原流程　
+              <i></i>
+              帧契辅助
+            </span>
+          </div>
+          <div id="graph"></div>
+          <div class="hint" id="base"></div>
+        </section>
+        <section class="sheet">
+          <div class="bar">
+            <h2>试算能否覆盖成本</h2>
+            <span class="muted">假设值 · 可改</span>
+          </div>
+          <div class="inputs" id="assumptions">
+            <label>
+              人力成本（元 / 小时）
+              <input id="rate" type="number" min="0" max="1000000" step="any" placeholder="待填" />
+            </label>
+            <label>
+              每片增量成本（元）
+              <input id="per" type="number" min="0" max="1000000" step="any" placeholder="待填" />
+            </label>
+            <label>
+              月处理量（支）
+              <input id="volume" type="number" min="1" max="10000000" step="1" placeholder="待填" />
+            </label>
+            <label>
+              每月固定成本（元）
+              <input id="fixed" type="number" min="0" max="1000000000" step="any" placeholder="待填" />
+            </label>
+          </div>
+          <div class="bill">
+            <span>折算工时价值减去所填成本</span>
+            <b id="money">—</b>
+            <small id="threshold">输入四项假设后试算。</small>
+          </div>
+          <div class="hint">
+            未计入的返工、漏检损失和支持成本需另算。工时折算值不代表客户付费意愿、现金收入或利润。
+          </div>
+        </section>
+      </div>
+      <section class="sheet full">
+        <div class="bar">
+          <h2>逐片复盘</h2>
+          <div class="actions">
+            <button class="filter" id="all" aria-pressed="true">全部</button>
+            <button class="filter" id="miss" aria-pressed="false">仅新增漏检</button>
+          </div>
+        </div>
+        <div class="table-wrap" tabindex="0" aria-label="逐片复盘表，可左右滚动">
+          <table>
+            <thead>
+              <tr>
+                <th>活动 / 片号</th>
+                <th>原流程 → 辅助</th>
+                <th>操作节省</th>
+                <th>新增漏检</th>
+                <th>新增命中</th>
+                <th>共同漏检</th>
+                <th>辅助误报</th>
+                <th class="noprint">操作</th>
+              </tr>
+            </thead>
+            <tbody id="pairs"></tbody>
+          </table>
+        </div>
+        <p class="hint">
+          每行是一支视频。事件 ID
+          只在该片内比较。操作节省为原流程操作秒数减辅助操作秒数，负值代表更慢。打印时包含全部记录。
+        </p>
+      </section>
+      <footer>
+        <span>CutPact　/　离线评估工具　·　不上传素材或记录</span>
+        <span>配对模板与命令行统计采用同一组字段</span>
+      </footer>
+    </main>
+    <dialog id="guide">
+      <div class="bar">
+        <h2>从试用到复盘</h2>
+        <button data-close>关闭</button>
+      </div>
+      <ol>
+        <li>
+          <b>先分配，后看片。</b>
+          使用「分配任务」为两位审核人分别下载任务单。只使用获授权的视频和匿名
+          ID。两位审核人各自记录，不互看结论。避免同一审核人在两组看同一片。
+        </li>
+        <li>
+          <b>单独裁定真值。</b>
+          建议由独立人员先冻结事件清单并标注严重度。复盘时，把两人的实际发现映射到相同事件
+          ID。错误提示也要分配独立 ID。用竖线分隔，如
+          <code>e1|e2</code>
+          。没有事件就留空。
+        </li>
+        <li>
+          <b>统一秒数口径。</b>
+          操作时间包括读商单、确认、回看和导出。单独填无法同时做其他工作的等待秒数。秒数最多保留三位小数。经过时间为两者之和。
+        </li>
+        <li>
+          <b>由协调人汇总。</b>
+          点「新建空表」后录入配对，或导入指定格式的 UTF-8
+          CSV。任务单没有真值，不能直接当复盘表使用。录入过程只留在内存，关页前请导出并安全保存。重新导入时须另填成本假设。
+        </li>
+        <li>
+          <b>先查风险，再谈效率。</b>
+          逐条复核新增漏检和两组都漏掉的问题。遇到严重错价，先暂停扩大试用。样本少、审核人水平和活动模板相似都可能影响结论。
+        </li>
+      </ol>
+      <p>
+        仅填短 ID，使用英文字母、数字、下划线或非首位的连字符，最多 40
+        字符。不要填客户姓名、联系方式、素材地址或原文。每片最多记录 100 个事件。文件上限 2 MiB，最多 2,000 对。
+      </p>
+      <p>
+        表格显示事件级召回、精确率和误报。分母为零时显示“—”。若需按活动聚类的重抽样区间，可在项目根目录对导出的记录运行以下命令。
+      </p>
+      <code class="block">python -m scripts.pilot_metrics cutpact-pairs.csv</code>
+      <div class="actions end">
+        <button id="emptyTemplate">下载空白模板</button>
+        <button data-close class="primary">知道了</button>
+      </div>
+    </dialog>
+    <dialog id="entry">
+      <form id="pairForm">
+        <div class="bar">
+          <h2 id="formTitle">录入一支片的两次复核</h2>
+          <button type="button" data-close>关闭</button>
+        </div>
+        <p>使用匿名 ID。多个事件用竖线分隔。尚未独立裁定时，请先完成裁定。</p>
+        <div class="inputs">
+          <label>
+            活动 ID
+            <input name="campaign" maxlength="40" required placeholder="A01" />
+          </label>
+          <label>
+            片号
+            <input name="clip" maxlength="40" required placeholder="C01" />
+          </label>
+        </div>
+        <label>
+          独立裁定的真实问题 ID
+          <input name="truth" maxlength="4099" placeholder="例如 e1|e2，没有则留空" />
+        </label>
+        <div class="inputs" id="arms"></div>
+        <div class="error" role="alert" id="formError"></div>
+        <div class="actions end">
+          <button type="button" data-close>取消</button>
+          <button class="primary" type="submit">保存这一对</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="assign">
+      <form id="assignForm">
+        <div class="bar">
+          <h2>生成两份独立任务单</h2>
+          <button type="button" data-close>关闭</button>
+        </div>
+        <p>每次处理一个活动。把匿名片号映射到本地素材，分开发放任务。任务单不含对方结果或标准答案。</p>
+        <div class="inputs">
+          <label>
+            活动 ID
+            <input required name="campaign" maxlength="40" placeholder="A01" />
+          </label>
+          <label>
+            分组种子（整数）
+            <input type="number" min="1" max="999999999" step="1" name="seed" value="6571" required />
+          </label>
+          <label>
+            审核人甲
+            <input name="a" required maxlength="40" placeholder="r1" />
+          </label>
+          <label>
+            审核人乙
+            <input name="b" required maxlength="40" placeholder="r2" />
+          </label>
+        </div>
+        <label>
+          匿名片号，每行一个
+          <textarea name="ids" rows="5" required placeholder="C01&#10;C02&#10;C03&#10;C04"></textarea>
+        </label>
+        <p class="hint">
+          每个活动请选择新的种子。按种子打乱，再交替安排两种流程。每位审核人两种流程的数量最多相差一支。相同顺序和种子可复现，不能代替独立真值或确保双盲。
+        </p>
+        <div id="allocationError" class="error" role="alert"></div>
+        <div class="actions end"><button class="primary" type="submit">生成分配</button></div>
+        <div id="allocation"></div>
+      </form>
+    </dialog>
+    <script>
+      'use strict'
+      const B = (id) => document.getElementById(id)
+      const create = (tag, value, css = '') => {
+        const el = document.createElement(tag)
+        if (value !== undefined) el.textContent = value
+        if (css) el.className = css
+        return el
+      }
+      const set = (id, value) => {
+        B(id).textContent = value
+      }
+      const mount = (root, ...els) => {
+        root.append(...els)
+        return root
+      }
+      const fields = 'campaign,clip,arm,reviewer,active_s,wait_s,truth,flagged'
+      const modes = ['manual', 'assisted']
+      const arms = { manual: '原流程', assisted: '帧契辅助' }
+      const sampleText =
+        'campaign,clip,arm,reviewer,active_s,wait_s,truth,flagged\nA,01,manual,r1,93,0,e1|e2,e1\nA,01,assisted,r2,56,13,e1|e2,e1|e2\nA,02,assisted,r1,69,15,,fp1\nA,02,manual,r2,52,0,,\nB,01,manual,r2,64,0,e1,e1\nB,01,assisted,r1,47,18,e1,\n'
+      const problem = (message) => {
+        throw new Error(message)
+      }
+      const countFormat = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 })
+      const fmt = (n) => countFormat.format(n)
+      const signed = (n) => (n === 0 ? '0' : (n > 0 ? '+' : '−') + fmt(Math.abs(n)))
+      const percent = (n) => (n === null ? '—' : fmt(100 * n) + '%')
+      const tone = (el, bad) => el.classList.toggle('danger', bad)
+      const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length
+      const mid = (xs) => {
+        const v = [...xs].sort((a, b) => a - b)
+        return (v[Math.floor((v.length - 1) / 2)] + v[Math.floor(v.length / 2)]) / 2
+      }
+      const keyOf = (p) => p.campaign + '/' + p.clip
+      const equal = (a, b) => a.length === b.length && a.every((v) => b.includes(v))
+      function identifier(value) {
+        if (!/^[A-Za-z0-9_][A-Za-z0-9_-]{0,39}$/.test(value))
+          problem('请用 1 至 40 个字母、数字或下划线作匿名 ID，连字符不能放在开头。')
+        return value
+      }
+      function labels(text) {
+        if (text === '') return []
+        const items = text.split('|')
+        if (items.length > 100 || new Set(items).size !== items.length)
+          problem('每格最多 100 个不同事件，不能重复。')
+        return items.map(identifier).sort()
+      }
+      function seconds(text, wait = false) {
+        if (
+          !/^(?:\d+\.?\d*|\.\d+)$/.test(text) ||
+          !Number.isFinite(Number(text)) ||
+          (text.split('.')[1]?.length ?? 0) > 3
+        )
+          problem('请填非负秒数，最多三位小数。')
+        const value = Number(text)
+        if (value > 86400 || (!wait && value === 0)) problem('操作用时需大于零，任一时间不能超过 86400 秒。')
+        return value
+      }
+      function result(reviewer, active, wait, flagged) {
+        return {
+          reviewer: identifier(reviewer),
+          active: seconds(active),
+          wait: seconds(wait, true),
+          flagged: labels(flagged),
+        }
+      }
+      function validate(pair) {
+        if (!pair.manual || !pair.assisted) problem(keyOf(pair) + ' 缺少另一种流程的独立复核。')
+        if (pair.manual.reviewer === pair.assisted.reviewer)
+          problem(keyOf(pair) + ' 不能由同一位审核人看两次。')
+        return pair
+      }
+      function parse(text) {
+        const lines = text.replace(/^\uFEFF/, '').split(/\r\n|\r|\n/)
+        // No legal field may contain a comma, quote or line break. Accept optional CSV quoting.
+        const cells = (line) =>
+          line
+            .split(',')
+            .map((x) => (x.startsWith('"') && x.endsWith('"') && x.length >= 2 ? x.slice(1, -1) : x))
+        const header = cells(lines.shift())
+        if (header.length !== 8 || header.join(',') !== fields)
+          problem('表头不匹配。请使用填写指南内的空白模板，不能导入任务单。')
+        const pool = new Map()
+        for (let index = 0; index < lines.length; index++) {
+          if (lines[index] === '') continue
+          try {
+            const row = cells(lines[index])
+            if (row.length !== 8) problem('列数应为 8。')
+            const [campaign, clip, arm, reviewer, active, wait, truthText, flagged] = row
+            const truth = labels(truthText)
+            const key = identifier(campaign) + '/' + identifier(clip)
+            const pair = pool.get(key) || { campaign, clip, truth }
+            if (!modes.includes(arm) || pair[arm]) problem('每片应各有一条 manual 和 assisted 记录。')
+            if (!equal(pair.truth, truth)) problem('同一片的两行真值不一致。')
+            pair[arm] = result(reviewer, active, wait, flagged)
+            pool.set(key, pair)
+            if (pool.size > 2000) problem('最多 2,000 对。')
+          } catch (err) {
+            problem('第 ' + (index + 2) + ' 行 · ' + err.message)
+          }
+        }
+        if (!pool.size) problem('文件没有记录，请用「新建空表」开始。')
+        return [...pool.values()].map(validate)
+      }
+      function csv(pairs) {
+        const rows = pairs.flatMap((p) =>
+          modes.map((arm) => {
+            const a = p[arm]
+            return [
+              p.campaign,
+              p.clip,
+              arm,
+              a.reviewer,
+              a.active,
+              a.wait,
+              p.truth.join('|'),
+              a.flagged.join('|'),
+            ].join(',')
+          }),
+        )
+        return [fields, ...rows].join('\r\n') + '\r\n'
+      }
+      function saveCsv(filename, text) {
+        const link = create('a')
+        const url = URL.createObjectURL(new Blob(['\uFEFF', text], { type: 'text/csv;charset=utf-8' }))
+        link.download = filename
+        link.href = url
+        document.body.append(link)
+        link.click()
+        link.remove()
+        setTimeout(() => URL.revokeObjectURL(url), 5000)
+      }
+      function compare(p) {
+        const m = new Set(p.manual.flagged),
+          a = new Set(p.assisted.flagged)
+        return {
+          lost: p.truth.filter((x) => m.has(x) && !a.has(x)),
+          gain: p.truth.filter((x) => !m.has(x) && a.has(x)),
+          common: p.truth.filter((x) => !m.has(x) && !a.has(x)),
+          falseFlags: p.assisted.flagged.filter((x) => !p.truth.includes(x)),
+          delta: p.manual.active - p.assisted.active,
+        }
+      }
+      function aggregate(data, arm) {
+        const truth = data.reduce((s, r) => s + r.truth.length, 0)
+        const flags = data.reduce((s, r) => s + r[arm].flagged.length, 0)
+        const tp = data.reduce((s, r) => s + r.truth.filter((v) => r[arm].flagged.includes(v)).length, 0)
+        return {
+          truth,
+          tp,
+          fp: flags - tp,
+          recall: truth ? tp / truth : null,
+          precision: flags ? tp / flags : null,
+          active: mid(data.map((r) => r[arm].active)),
+          elapsed: mid(data.map((r) => r[arm].active + r[arm].wait)),
+        }
+      }
+      function summarize(data) {
+        const obs = data.map(compare),
+          deltas = obs.map((x) => x.delta)
+        const count = (k) => obs.reduce((s, r) => s + r[k].length, 0)
+        return {
+          manual: aggregate(data, 'manual'),
+          assisted: aggregate(data, 'assisted'),
+          lost: count('lost'),
+          gain: count('gain'),
+          common: count('common'),
+          mean: mean(deltas),
+          median: mid(deltas),
+        }
+      }
+      const example = parse(sampleText)
+      const signatures = new Set(example.map((p) => csv([p])))
+      let data = example,
+        demo = true,
+        dirty = false,
+        filter = false,
+        editing = -1,
+        summary = null
+      function graphLine(name, a, b, kind) {
+        const line = mount(create('div', undefined, 'line'), create('span', name))
+        const bars = create('div')
+        const scale = kind === 'percent' ? 1 : Math.max(a ?? 0, b ?? 0, 1)
+        for (const [i, value] of [a, b].entries()) {
+          const row = create('div', undefined, 'barrow')
+          const rail = create('div', undefined, 'rail')
+          const fill = create('i')
+          fill.style.width = (value === null ? 0 : (value / scale) * 100) + '%'
+          const shown =
+            value === null
+              ? '—'
+              : kind === 'percent'
+                ? percent(value)
+                : fmt(value) + (kind === 'time' ? ' 秒' : '')
+          const num = create('strong', shown)
+          num.setAttribute('aria-label', arms[modes[i]] + ' ' + shown)
+          row.title = arms[modes[i]] + ' ' + shown
+          row.append(mount(rail, fill), num)
+          bars.append(row)
+        }
+        B('graph').append(mount(line, bars))
+      }
+      function costs() {
+        const inputs = ['rate', 'per', 'volume', 'fixed'].map(B)
+        const ok = inputs.every(
+          (el) => el.value !== '' && el.validity.valid && Number.isFinite(el.valueAsNumber),
+        )
+        tone(B('money'), false)
+        if (!summary || !ok) {
+          set('money', '—')
+          set(
+            'threshold',
+            !summary ? '至少录入一对独立记录。' : '请填完四项假设。月处理量需为正整数，其余可填 0。',
+          )
+          return
+        }
+        const [rate, per, n, fixed] = inputs.map((el) => el.valueAsNumber)
+        const money = ((summary.mean * rate) / 3600 - per) * n - fixed
+        set(
+          'money',
+          (money < 0 ? '−' : '') +
+            '¥' +
+            Math.abs(money).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
+            ' / 月',
+        )
+        tone(B('money'), money < 0)
+        set(
+          'threshold',
+          rate > 0
+            ? '覆盖所填成本，平均每支需节省 ' + fmt(((per + fixed / n) * 3600) / rate) + ' 秒。'
+            : '小时成本为零，无法按人力成本折算回本工时。',
+        )
+      }
+      function renderTable(printing = false) {
+        const body = B('pairs')
+        body.replaceChildren()
+        B('all').setAttribute('aria-pressed', String(!filter))
+        B('miss').setAttribute('aria-pressed', String(filter))
+        for (const [i, p] of data.entries()) {
+          const x = compare(p)
+          if (!printing && filter && !x.lost.length) continue
+          const row = create('tr')
+          row.append(
+            create('td', p.campaign + ' / ' + p.clip),
+            create('td', p.manual.reviewer + ' → ' + p.assisted.reviewer),
+            create('td', signed(x.delta) + ' 秒', x.delta < 0 ? 'danger' : ''),
+            create('td', x.lost.join(' · ') || '—', x.lost.length ? 'danger' : ''),
+            create('td', x.gain.join(' · ') || '—', x.gain.length ? 'good' : ''),
+            create('td', x.common.join(' · ') || '—'),
+            create('td', x.falseFlags.join(' · ') || '—'),
+          )
+          const actions = create('td', undefined, 'noprint')
+          const edit = create('button', demo ? '查看' : '编辑')
+          edit.onclick = () => openEntry(i)
+          actions.append(edit)
+          if (!demo) {
+            const remove = create('button', '删除')
+            remove.onclick = () => {
+              if (confirm('删除配对 ' + keyOf(p) + ' 的两条记录？')) {
+                data.splice(i, 1)
+                dirty = true
+                render()
+              }
+            }
+            actions.append(remove)
+          }
+          body.append(mount(row, actions))
+        }
+        if (!body.childElementCount) {
+          const message = create(
+            'td',
+            data.length ? '没有新增漏检记录。' : '先录入一支片的两次独立复核，或导入完整 CSV。',
+            'empty',
+          )
+          message.colSpan = 8
+          body.append(mount(create('tr'), message))
+        }
+      }
+      function render() {
+        set('source', demo ? '虚构示例 · 不计作实绩' : data.length ? '本次试点 · 自行录入' : '空白试点')
+        B('source').classList.toggle('demo', demo)
+        set(
+          'count',
+          new Set(data.map((x) => x.campaign)).size +
+            ' 个活动　·　' +
+            data.length +
+            ' 支视频　·　' +
+            data.length * 2 +
+            ' 条复核',
+        )
+        set('dirty', dirty ? '有改动未导出' : '')
+        B('export').disabled = !data.length
+        B('sample').hidden = demo
+        B('print').disabled = !data.length
+        B('graph').replaceChildren()
+        summary = data.length ? summarize(data) : null
+        const s = summary
+        set('saved', s ? signed(s.mean) + ' 秒' : '—')
+        set('median', s ? '中位数 ' + signed(s.median) + ' 秒' : '尚无计时记录')
+        for (const k of ['lost', 'gain', 'common']) set(k, s ? s[k] + ' 项' : '—')
+        tone(B('saved'), s && s.mean < 0)
+        tone(B('lost'), s && s.lost > 0)
+        tone(B('common'), s && s.common > 0)
+        let advice = '从空表开始。审核人分开记录，协调人对齐事件编号后再录入。'
+        if (s) {
+          advice = s.lost
+            ? '先查新增漏检。逐片核对原流程找到、辅助时遗漏的事件，遇到严重错价应暂停扩大试用。'
+            : s.common
+              ? '两种流程都存在漏检，请先复核共同遗漏的事件。'
+              : '本批未见新增漏检。仍需查看样本覆盖、误报和等待时间，不能据此推断未来表现。'
+          if (demo)
+            advice =
+              '演示中的两组召回率相同，但辅助后新增一次漏检，也新增一次命中。请对照表格中的 B / 01 和 A / 01。'
+        }
+        set('signal', advice)
+        const m = s?.manual,
+          a = s?.assisted
+        for (const [label, k, type] of [
+          ['事件召回率', 'recall', 'percent'],
+          ['事件精确率', 'precision', 'percent'],
+          ['误报事件数', 'fp', 'count'],
+          ['操作中位数', 'active', 'time'],
+          ['经过中位数', 'elapsed', 'time'],
+        ])
+          graphLine(label, m?.[k] ?? null, a?.[k] ?? null, type)
+        set(
+          'base',
+          s
+            ? '真实问题共 ' +
+                m.truth +
+                ' 项。原流程命中 ' +
+                m.tp +
+                ' 项，辅助命中 ' +
+                a.tp +
+                ' 项。经过时间包含等待，比例分母为零时显示“—”。'
+            : '没有数据。图表将在第一对记录保存后更新。',
+        )
+        renderTable()
+        costs()
+      }
+
+      const tooLarge = (pairs) => csv(pairs).length + 3 > 2097152
+      function replaceAllowed() {
+        return !dirty || confirm('仍有未导出的配对记录。确定放弃这些改动吗？')
+      }
+      function reset(pairs, isExample, edited = false) {
+        data = pairs
+        demo = isExample
+        dirty = edited
+        filter = false
+        const assumptions = demo ? ['90', '0.5', '500', '0'] : ['', '', '', '']
+        ;['rate', 'per', 'volume', 'fixed'].forEach((id, i) => {
+          B(id).value = assumptions[i]
+        })
+        set('feedback', '')
+        render()
+      }
+      function inputField(name, label, placeholder, num = false) {
+        const el = create('input')
+        el.name = name
+        el.placeholder = placeholder
+        if (num) {
+          el.type = 'number'
+          el.min = name.endsWith('active') ? '0.001' : '0'
+          el.max = '86400'
+          el.step = '0.001'
+          el.required = true
+        } else {
+          el.maxLength = name.endsWith('flagged') ? 4099 : 40
+          el.required = name.endsWith('reviewer')
+        }
+        return mount(create('label', label), el)
+      }
+      for (const mode of modes) {
+        const area = mount(create('fieldset'), create('legend', arms[mode]))
+        area.append(
+          inputField(mode + '_reviewer', '审核人 ID', mode === 'manual' ? 'r1' : 'r2'),
+          inputField(mode + '_active', '操作秒数', '必填', true),
+          inputField(mode + '_wait', '等待秒数', '无等待填 0', true),
+          inputField(mode + '_flagged', '要求修改的事件 ID', '含误报，多个用 | 分隔'),
+        )
+        B('arms').append(area)
+      }
+      function openEntry(index = -1) {
+        const form = B('pairForm'),
+          pair = data[index]
+        form.reset()
+        editing = index
+        set('formError', '')
+        set('formTitle', pair ? (demo ? '虚构示例 · 只读' : '编辑配对记录') : '录入一支片的两次复核')
+        const inspect = demo && !!pair
+        form.querySelector('button[type="submit"]').hidden = inspect
+        for (const el of form.querySelectorAll('input')) el.readOnly = inspect
+        const value = (name, v) => {
+          form.elements.namedItem(name).value = v
+        }
+        if (pair) {
+          value('campaign', pair.campaign)
+          value('clip', pair.clip)
+          value('truth', pair.truth.join('|'))
+          for (const arm of modes) {
+            for (const key of ['reviewer', 'active', 'wait']) value(arm + '_' + key, pair[arm][key])
+            value(arm + '_flagged', pair[arm].flagged.join('|'))
+          }
+        } else {
+          for (const arm of modes) value(arm + '_wait', 0)
+        }
+        B('entry').showModal()
+      }
+      B('pairForm').onsubmit = (e) => {
+        e.preventDefault()
+        if (demo && editing !== -1) return
+        try {
+          const form = new FormData(e.currentTarget)
+          const read = (name) => String(form.get(name)).trim()
+          const pair = {
+            campaign: identifier(read('campaign')),
+            clip: identifier(read('clip')),
+            truth: labels(read('truth')),
+          }
+          for (const k of modes)
+            pair[k] = result(
+              read(k + '_reviewer'),
+              read(k + '_active'),
+              read(k + '_wait'),
+              read(k + '_flagged'),
+            )
+          validate(pair)
+          const draft = demo ? [] : data.slice()
+          if (draft.some((p, i) => i !== editing && keyOf(p) === keyOf(pair)))
+            problem('相同活动和片号已经录入，请编辑原记录。')
+          if (signatures.has(csv([pair]))) problem('这条与内置虚构示例完全相同。请使用独立的试点编号与观测值。')
+          if (editing === -1) draft.push(pair)
+          else draft[editing] = pair
+          if (draft.length > 2000 || tooLarge(draft)) problem('超过单份 CSV 限制，请分批整理。')
+          B('entry').close()
+          if (demo) reset(draft, false, true)
+          else {
+            data = draft
+            dirty = true
+            filter = false
+            set('feedback', '')
+            render()
+          }
+        } catch (err) {
+          set('formError', err.message)
+        }
+      }
+      B('add').onclick = () => {
+        if (demo && !confirm('保存后会切换到自己的空表，不会把示例算入你的试点。继续录入吗？')) return
+        openEntry()
+      }
+      B('blank').onclick = () => {
+        if (replaceAllowed()) reset([], false)
+      }
+      B('sample').onclick = () => {
+        if (replaceAllowed()) reset(example, true)
+      }
+      B('import').onclick = () => B('file').click()
+      B('file').onchange = async (e) => {
+        const file = e.target.files[0]
+        e.target.value = ''
+        if (!file) return
+        try {
+          if (file.size > 2097152) problem('文件超过 2 MiB。')
+          const checked = parse(await file.text())
+          if (tooLarge(checked)) problem('规范化后的记录超过 2 MiB，请分批整理。')
+          const known = checked.filter((p) => signatures.has(csv([p]))).length
+          if (known && !(known === example.length && checked.length === example.length))
+            problem('导入内容混有内置虚构记录，请先移除全部示例配对。')
+          if (replaceAllowed()) reset(known ? example : checked, !!known)
+        } catch (err) {
+          set('feedback', '未替换原表。' + err.message)
+        }
+      }
+      B('export').onclick = () => {
+        if (!data.length) return
+        saveCsv(demo ? 'cutpact-fictional-example.csv' : 'cutpact-pairs.csv', csv(data))
+        dirty = false
+        set('dirty', '已请求下载 · 请确认文件已保存')
+      }
+      B('emptyTemplate').onclick = () => saveCsv('pilot-template.csv', fields + '\r\n')
+      B('sample').title = '使用内置假数据查看界面示例'
+      B('assumptions').oninput = costs
+      B('all').onclick = () => {
+        filter = false
+        renderTable()
+      }
+      B('miss').onclick = () => {
+        filter = true
+        renderTable()
+      }
+      B('print').onclick = () => window.print()
+      window.addEventListener('beforeprint', () => renderTable(true))
+      window.addEventListener('afterprint', () => renderTable())
+      window.addEventListener('beforeunload', (e) => {
+        if (dirty) {
+          e.preventDefault()
+          e.returnValue = true
+        }
+      })
+      for (const button of document.querySelectorAll('[data-close]'))
+        button.onclick = () => button.closest('dialog').close()
+      B('help').onclick = () => B('guide').showModal()
+      B('allocate').onclick = () => B('assign').showModal()
+      function allocation(campaign, ids, a, b, seed) {
+        if (a === b) problem('两位审核人的 ID 必须不同。')
+        if (ids.length < 2 || ids.length > 2000 || new Set(ids).size !== ids.length)
+          problem('请提供 2 至 2,000 个不重复的片号。')
+        if (!Number.isInteger(seed) || seed < 1 || seed > 999999999)
+          problem('分组种子须为 1 至 999999999 的整数。')
+        // A reproducible Fisher–Yates shuffle to alternate arms in this one campaign.
+        let state = seed
+        function next() {
+          state = (state * 16807) % 2147483647
+          return (state - 1) / 2147483646
+        }
+        const order = ids.slice()
+        for (let i = order.length - 1; i > 0; i--) {
+          const j = Math.floor(next() * (i + 1))
+          ;[order[i], order[j]] = [order[j], order[i]]
+        }
+        const offset = next() < 0.5 ? 0 : 1
+        return [a, b].map((reviewer, r) => {
+          const jobs = order.map((id, i) =>
+            [campaign, id, modes[(i + r + offset) % 2], reviewer, '', '', ''].join(','),
+          )
+          return {
+            reviewer,
+            text: ['campaign,clip,arm,reviewer,active_s,wait_s,observation_id', ...jobs].join('\r\n') + '\r\n',
+          }
+        })
+      }
+      const clearJobs = () => {
+        B('allocation').replaceChildren()
+        set('allocationError', '')
+      }
+      B('assignForm').oninput = clearJobs
+      B('assignForm').onsubmit = (e) => {
+        e.preventDefault()
+        clearJobs()
+        try {
+          const form = new FormData(e.currentTarget)
+          const read = (k) => String(form.get(k)).trim()
+          const ids = read('ids')
+            .split(/\r?\n/)
+            .map((x) => identifier(x.trim()))
+          const campaign = identifier(read('campaign')),
+            seed = Number(read('seed'))
+          const jobs = allocation(campaign, ids, identifier(read('a')), identifier(read('b')), seed)
+          B('allocation').append(
+            create(
+              'p',
+              campaign +
+                ' · 每人 ' +
+                ids.length +
+                ' 支 · 种子 ' +
+                seed +
+                '。manual 为原流程，assisted 为帧契辅助。请分开保存，不互看结果。',
+            ),
+          )
+          for (const job of jobs) {
+            const button = create('button', '下载 ' + job.reviewer + ' 的任务单 ↓')
+            button.type = 'button'
+            button.onclick = () => saveCsv('assignment-' + campaign + '-' + job.reviewer + '.csv', job.text)
+            B('allocation').append(button)
+          }
+        } catch (err) {
+          set('allocationError', err.message)
+        }
+      }
+      reset(example, true)
+    </script>
+  </body>
+</html>
