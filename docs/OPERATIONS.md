@@ -10,7 +10,7 @@
 4. 访问 [127.0.0.1:8793](http://127.0.0.1:8793)，点击「开始审片」。首次需创建管理员，密码至少 12 位。不要多人共用账号。安装器不提供默认账号。多人共用的主机首次启动之前请设置随机 `CUTPACT_SETUP_CODE`，并将值保存在私有密码管理器。
 5. 关闭服务请在启动窗口按 Ctrl+C。保留 `.data` 以及已有模型。升级前停止进程并做快照，解压到新目录后用恢复命令接入副本，同时保留原目录以便回退。
 
-只验证安装可执行 `py -3.12 launch.py --prepare`。加入 `--speech` 可同时准备口播引擎，`--no-browser` 可关闭自动开页。首次安装结束后，原生发布包中的 Python 管理命令应使用 `.\.runtime\Scripts\python.exe`。后文用 `python` 表示已安装项目依赖的解释器。源码方式另需 Node.js 22.12+，见[开发说明](../CONTRIBUTING.md)。
+只验证安装可执行 `py -3.12 launch.py --prepare` 或 `start-with-speech.cmd --prepare`。加入 `--speech` 可同时准备口播引擎，`--no-browser` 可关闭自动开页。首次安装结束后，原生发布包中的 Python 管理命令应使用 `.\.runtime\Scripts\python.exe`。后文用 `python` 表示已安装项目依赖的解释器。源码方式另需 Node.js 22.12+，见[开发说明](../CONTRIBUTING.md)。
 
 ## 2 · 用三版样片做验收
 
@@ -66,9 +66,11 @@ Compose 只将 8793 映射到主机回环地址。运行用户为 11001，根文
 
 查看者也可以导出。若项目禁止外带，应当在受控设备上限制下载与文件流转。首次创建的成员请通过安全渠道交接临时密码，登录后修改。
 
+<a id="offline-model"></a>
+
 ## 5 · 本机模型与离线使用
 
-[语音安装脚本](../scripts/fetch_asr.py)只取指定归档中的 `model.int8.onnx` 与 `tokens.txt`。已联网安装的机器可将经过核对的 `models/sensevoice` 目录离线移入指定模型目录。原生环境执行 `python -m scripts.doctor` 检查是否真正加载。下载失败不会自动替换成云端识别。
+[语音安装脚本](../scripts/fetch_asr.py)只取指定归档中的 `model.int8.onnx` 与 `tokens.txt`。已联网安装的机器可将经过核对的 `models/sensevoice` 目录离线移入指定模型目录。原生环境执行 `python -m scripts.doctor` 检查是否真正加载。下载失败不会自动替换成云端识别。安装器会尝试续传网络中断的下载。若当前网络不适合下载大文件，可在另一台联网设备从 [k2-fsa 官方归档](https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09.tar.bz2) 取得文件，拷到审片电脑，运行 `python -m scripts.fetch_asr --archive /path/to/model.tar.bz2`。请把示例路径换成实际文件路径。脚本校验归档长度、归档 SHA-256 和两个模型文件的摘要，校验不通过时保留现有模型。
 
 若已有本机 llama.cpp 与符合授权的 GGUF 文件，可参考以下原生命令。只为解析商单需要，自托管工作台及取证流程可以独立运行。
 

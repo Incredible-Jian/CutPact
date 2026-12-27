@@ -1,5 +1,5 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-call "%~dp0start.cmd" --speech
-endlocal
+call "%~dp0start.cmd" --speech %*
+exit /b %errorlevel%
