@@ -3,6 +3,7 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, Crosshair, Play, RotateCcw } f
 import { clsx } from 'clsx'
 import { Modal, Spin } from './ui'
 import { minutes, repo } from './service'
+import { demoAsset } from './assets'
 import './lab.css'
 
 const methods = { uniform: '均匀抽帧', adaptive: '变化与覆盖', dense: '提高扫描频率', precise: '笔画变化引导' }
@@ -34,7 +35,7 @@ export function Lab({ close }: { close: () => void }) {
   const [idx, select] = useState(0)
   useEffect(() => {
     const c = new AbortController()
-    void fetch('./lab/results.json', { signal: c.signal })
+    void fetch(demoAsset('./lab/results.json'), { signal: c.signal })
       .then((res) => res.json())
       .then(load)
       .catch(() => {
@@ -155,7 +156,7 @@ function Replay({ item, lesson }: { item: Item; lesson: string }) {
           playsInline
           muted
           ref={video}
-          src={'./lab/' + c.id + '.mp4'}
+          src={demoAsset('./lab/' + c.id + '.mp4')}
           onLoadedMetadata={() => {
             ok(true)
             go(frame)

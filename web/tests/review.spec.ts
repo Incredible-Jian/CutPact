@@ -19,7 +19,8 @@ const shot = async (page: Page, name: string) => {
   }
 }
 async function landing(page: Page) {
-  await page.goto('./#demo=v1')
+  if (process.env.CUTPACT_TEST_URL?.startsWith('file:')) await page.context().setOffline(true)
+  await page.goto('#demo=v1')
   await expect(page.locator('.eItem').first()).toContainText('59')
   await page.waitForFunction(() => document.querySelector('video')?.readyState! >= 2)
 }

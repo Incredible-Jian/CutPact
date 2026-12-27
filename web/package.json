@@ -8,6 +8,7 @@
     "check": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
     "showcase": "tsc --noEmit && vite build --mode showcase --outDir showcase-dist",
+    "offline": "tsc --noEmit && vite build --mode offline --outDir offline-dist",
     "test": "playwright test"
   },
   "dependencies": {

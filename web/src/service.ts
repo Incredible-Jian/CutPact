@@ -1,6 +1,7 @@
+import { demoAsset, offlineDemo } from './assets'
 import type { Finding, Rule, Version, User } from './types'
 export const repo = 'https://github.com/Incredible-Jian/CutPact'
-export const publicOnly = import.meta.env.MODE === 'showcase'
+export const publicOnly = import.meta.env.MODE === 'showcase' || offlineDemo
 let csrf = ''
 export function session(user?: User | null) {
   csrf = user?.csrf || ''
@@ -106,7 +107,9 @@ export const ongoing = (v: Version) => v.state === 'running' || v.state === 'que
 export const risk = (f: Finding) => ['conflict', 'manual', 'uncertain'].includes(f.status)
 export const order = (f: Finding) => ({ conflict: 0, uncertain: 1, manual: 2, matched: 3, clear: 4 })[f.status]
 export const fileUrl = (v: Version, file: string) =>
-  v.pid === 'showcase' ? './showcase/' + v.id + '/' + file : '/api/versions/' + v.id + '/files/' + file
+  v.pid === 'showcase'
+    ? demoAsset('./showcase/' + v.id + '/' + file)
+    : '/api/versions/' + v.id + '/files/' + file
 export const message = (e: unknown) =>
   e instanceof ServiceError ? e.message : '无法连接服务，请检查运行状态后重试。'
 export function titleOf(f: Finding, r: Rule) {

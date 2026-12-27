@@ -16,6 +16,7 @@ import { call, message, ongoing, publicOnly, session, fileUrl, order } from './s
 import { Brand, ErrorLine, GitHub, Spin, useNotice } from './ui'
 import { Review } from './Review'
 import { Lab } from './Lab'
+import { demoAsset } from './assets'
 import { Guide, Install, Library, Login, Settings } from './Account'
 import { Intake, Queue, Upload } from './Intake'
 import './style.css'
@@ -92,7 +93,7 @@ function App() {
   const start = async () => {
     try {
       const args = initial()
-      const req = fetch('./showcase/project.json').then(async (res) => {
+      const req = fetch(demoAsset('./showcase/project.json')).then(async (res) => {
         if (!res.ok) throw Error()
         const p = (await res.json()) as Project
         setDemo(p)

@@ -49,6 +49,14 @@ jobs:
         env:
           CUTPACT_CHROME: chrome
         run: npm test
+      - name: Verify the portable demo without network access
+        env:
+          CUTPACT_CHROME: chrome
+        run: |
+          npm --prefix web run offline
+          python -m scripts.offline_demo
+          export CUTPACT_TEST_URL="$(python -c 'from pathlib import Path;print(Path("delivery/offline/CutPact-offline-demo.html").resolve().as_uri())')"
+          npm --prefix web test
   container:
     runs-on: ubuntu-24.04
     timeout-minutes: 25

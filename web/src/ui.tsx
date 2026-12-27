@@ -12,13 +12,14 @@ import {
   X,
 } from 'lucide-react'
 import { clsx } from 'clsx'
+import { demoAsset } from './assets'
 import { repo, status } from './service'
 import type { Finding } from './types'
 
 export function Brand() {
   return (
     <span className="brand">
-      <img src="./mark.svg" width="34" height="34" alt="" />
+      <img src={demoAsset('./mark.svg')} width="34" height="34" alt="" />
       <strong>帧契</strong>
       <b>CutPact</b>
     </span>

@@ -29,6 +29,24 @@ npm --prefix web test
 
 在 Linux 可用 `CUTPACT_CHROME=chrome npm --prefix web test`。也可在 web 目录执行 `npx playwright install chromium`，具体浏览器发行版需支持样片编码。设置 `CUTPACT_TEST_URL` 指向已部署的静态演示时会跳过写入测试。不要将测试账号创建在真实工作区。
 
+### 打包离线交互演示
+
+```bash
+npm --prefix web run offline
+python -m scripts.offline_demo
+```
+
+这两步从虚构样片生成一个可直接打开的 HTML 和一个带第三方声明的 ZIP，保存在被忽略的 `delivery/offline`。单页将静态素材按需解码为浏览器 Blob，限制网络与可执行脚本。文件模式的 Playwright 测试会主动关闭浏览器网络。它不会创建账号、写入审批或接收客户文件。PowerShell 验收命令如下。
+
+```powershell
+$env:CUTPACT_CHROME = "chrome"
+$env:CUTPACT_TEST_URL = ([uri](Resolve-Path delivery/offline/CutPact-offline-demo.html).Path).AbsoluteUri
+npm --prefix web test
+Remove-Item Env:CUTPACT_TEST_URL
+```
+
+### 打包自托管工作台
+
 发布包由 `python -m scripts.package_release --output .studio/release-build` 构建。使用干净的已提交版本，先完成上述构建和测试，并选择尚不存在的输出目录。脚本从当前 Git 提交和已编译前端组包，独立核对样例报告的证据与原片摘要。
 
 查看 [.github/workflows/verify.yml](.github/workflows/verify.yml) 了解 Ubuntu 与容器的检查流程。研究改动先冻结协议、约束、负例与预期指标，另选输出目录，保留不理想的结果。禁止把个人数据、真实商单、私有权重、本机绝对路径或凭据放入公开仓库。

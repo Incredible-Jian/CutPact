@@ -25,6 +25,8 @@
 | [V2 · 修改](https://incredible-jian.github.io/CutPact/#demo=v2) | 打开「版本对比」，点新增问题 | 两处原问题改善。片尾变为「探索更多」，商单指定的画面文案「立即选购」证据不足 |
 | [V3 · 复查](https://incredible-jian.github.io/CutPact/#demo=v3) | 检查片尾，再试「提交审阅」 | 找回指定文案。所有初检项均有匹配或抽样未见，仍须人工复核才能批准 |
 
+**要在没有网络的会议室演示？** [下载离线交互样片](https://github.com/Incredible-Jian/CutPact/releases/download/v0.1.0/CutPact-0.1.0-offline-demo.zip)，解压后用 Chrome 或 Edge 打开 `CutPact-offline-demo.html`。三版视频、口播、取证轨迹和逐帧实验均内置，不需要安装 Python。
+
 **在线页仅使用预先实跑的虚构样片，浏览器不接收客户文件。** 可模拟复核、查看执行轨迹和导出示例。上传真实视频、管理成员及持久保存审阅结论请使用自托管版。演示素材、商品与语音来源见[素材记录](docs/ASSETS.md)。
 
 ## 能交给团队什么
