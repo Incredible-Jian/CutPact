@@ -166,6 +166,16 @@
 .still {
   pointer-events: none;
 }
+.loadingFrame {
+  display: grid;
+  position: absolute;
+  inset: 0;
+  place-items: center;
+  color: #e5eee7;
+  background: #0a1e18;
+  font-size: 12px;
+  pointer-events: none;
+}
 .frameMeta,
 .viewToggles,
 .focusTime,

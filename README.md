@@ -4,6 +4,8 @@
 
 # 帧契 CutPact
 
+[![构建与回归测试](https://github.com/Incredible-Jian/CutPact/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/Incredible-Jian/CutPact/actions/workflows/verify.yml)　[![发布版本](https://img.shields.io/github/v/release/Incredible-Jian/CutPact?color=194e3b&label=release)](https://github.com/Incredible-Jian/CutPact/releases/latest)
+
 **口播说 39 元，画面写 59 元。交片前，点开证据看一眼。**
 
 一个面向短视频品牌方、剪辑师和审核人的中文交付复核工作台。<br>
@@ -51,6 +53,8 @@
 1. 从 [Releases](https://github.com/Incredible-Jian/CutPact/releases/latest) 下载 `CutPact-0.1.0-studio.zip` 并解压到可写目录。预先安装 64 位 Python 3.12 或 3.13，以及包含 ffprobe、libx264 和 AAC 的 FFmpeg，并加入 PATH。主要验证环境为 Python 3.12。
 2. 双击 `start-with-speech.cmd` 运行完整体验。首次会安装锁定的依赖，下载并校验约 158 MiB 的 SenseVoiceSmall 压缩包。仅需画面检查可用 `start.cmd`，口播相关项会提示证据不足。首次联网安装完成后，核心分析可离线运行。
 3. 打开 [本机工作台](http://127.0.0.1:8793)，右上角点击「开始审片」，设置管理员，无默认密码。新建项目 → 填入样例 → 解析要求 → 逐项检查并确认 → 依次提交 `examples/yuzu-v1.mp4` 至 `yuzu-v3.mp4`。每次分析完成后再加下一版。
+
+只想看交接效果，可直接[下载 V1 的离线审阅包](https://github.com/Incredible-Jian/CutPact/releases/download/v0.1.0/CutPact-0.1.0-sample-review.zip)，解压打开 `index.html`。不含原片和客户数据。
 
 **发布包内置前端，无需 Node 或付费模型密钥。** 请留出足够的磁盘空间。启动器只写入本项目的 `.runtime`、`.data`、`models` 等本地目录。源代码 ZIP 不含编译后的页面。
 
@@ -110,6 +114,7 @@ npm --prefix web test
 | 原句约束和判定边界 | [商单解析](cutpact/brief.py) · [结构与标识](cutpact/schema.py) · [判定及版本差异](cutpact/verdict.py) |
 | 人工审批、异步任务和导出 | [路由](cutpact/api.py) · [任务处理](cutpact/worker.py) · [审阅包](cutpact/reports.py) |
 | 工作台与交互实验 | [React](web/src) · [浏览器验收](web/tests/review.spec.ts) · [可复现研究](research) |
+| 试点与恢复 | [配对工时与漏检统计](scripts/pilot_metrics.py) · [双人试点模板](examples/pilot-template.csv) · [离线快照](scripts/snapshot.py) |
 | 研究和试点 | [论文与方法](docs/LITERATURE.md) · [架构决策](docs/ARCHITECTURE.md) · [试点方案](docs/PILOT.md) |
 
 ## 使用边界

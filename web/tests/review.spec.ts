@@ -11,6 +11,8 @@ const by = (page: Page, label: string) => page.getByRole('button', { name: label
 const shot = async (page: Page, name: string) => {
   const dest = process.env.CUTPACT_SHOTS
   if (dest) {
+    if (await page.locator('.still').count())
+      await expect(page.locator('.still')).toHaveJSProperty('complete', true)
     await fs.mkdir(dest, { recursive: true })
     await page.waitForTimeout(350)
     await page.screenshot({ path: path.join(dest, name + '.png'), fullPage: true })
@@ -58,6 +60,8 @@ test('evidence, playback, version regression, trace, decision and handoff', asyn
   await by(page, '关闭').click()
   await by(page, 'V2').click()
   await expect(page.locator('.eItem').first()).toContainText('探索更多')
+  await expect(page.locator('.still')).toHaveJSProperty('complete', true)
+  await expect(page.locator('.ocrBox')).toBeVisible()
   await by(page, '版本对比').click()
   await expect(page.locator('.diffHead')).toContainText('改善 2 项，新增问题 1 项')
   await shot(page, 'compare')
@@ -75,6 +79,7 @@ test('evidence, playback, version regression, trace, decision and handoff', asyn
 test('replay a one-frame label and a genuine failure in the laboratory', async ({ page }) => {
   await landing(page)
   await by(page, '选帧实验室').click()
+  await expect(page).toHaveURL(/lab=1/)
   await expect(page.locator('.labBars')).toContainText('61 / 72')
   await expect(page.locator('.trackRow .dots button')).toHaveCount(32)
   await expect(page.locator('.actual')).toContainText('F127')

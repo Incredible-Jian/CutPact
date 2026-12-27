@@ -104,6 +104,28 @@ function Replay({ item, lesson }: { item: Item; lesson: string }) {
   const [frame, setFrame] = useState(c.start)
   const [running, play] = useState(false)
   const [ready, ok] = useState(false)
+  const [broken, setBroken] = useState(false)
+  useEffect(() => {
+    const v = video.current
+    if (!running || !v) return
+    const paint = (t: number) => setFrame(Math.min(191, Math.max(0, Math.floor(t * 24 + 0.001))))
+    if (typeof v.requestVideoFrameCallback === 'function') {
+      let id = 0
+      const draw = (_: number, metadata: VideoFrameCallbackMetadata) => {
+        paint(metadata.mediaTime)
+        id = v.requestVideoFrameCallback(draw)
+      }
+      id = v.requestVideoFrameCallback(draw)
+      return () => v.cancelVideoFrameCallback(id)
+    }
+    let id = 0
+    const draw = () => {
+      paint(v.currentTime)
+      id = requestAnimationFrame(draw)
+    }
+    draw()
+    return () => cancelAnimationFrame(id)
+  }, [running])
   const go = (n: number) => {
     const v = video.current
     const f = Math.min(191, Math.max(0, n))
@@ -136,14 +158,14 @@ function Replay({ item, lesson }: { item: Item; lesson: string }) {
           src={'./lab/' + c.id + '.mp4'}
           onLoadedMetadata={() => {
             ok(true)
-            go(c.start)
+            go(frame)
           }}
+          onError={() => setBroken(true)}
           onPlay={() => play(true)}
           onPause={() => play(false)}
-          onTimeUpdate={(e) => {
-            if (!e.currentTarget.paused) setFrame(Math.min(191, Math.floor(e.currentTarget.currentTime * 24)))
-          }}
+          onEnded={() => setFrame(191)}
         />
+        {broken && <p role="alert">实验短片加载失败，请刷新重试。</p>}
         <div>
           <button aria-label="实验上一帧" onClick={() => go(frame - 1)}>
             <ChevronLeft size={17} />

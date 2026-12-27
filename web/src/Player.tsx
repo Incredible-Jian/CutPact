@@ -14,6 +14,7 @@ import {
   VolumeX,
 } from 'lucide-react'
 import { clsx } from 'clsx'
+import { Spin } from './ui'
 import type { Jump, Reviewed } from './types'
 import { fileUrl, minutes, risk, titleOf } from './service'
 
@@ -29,6 +30,9 @@ export function Player({ cut, jump, onPick, onFocus }: Props) {
   const [full, setFull] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const [broken, setBroken] = useState(false)
+  const [stillReady, setStillReady] = useState('')
+  const [stillError, setStillError] = useState('')
+  const [waiting, setWaiting] = useState(true)
   const [speed, setSpeed] = useState(1)
   const [pulse, setPulse] = useState(false)
   const r = cut.report
@@ -142,6 +146,8 @@ export function Player({ cut, jump, onPick, onFocus }: Props) {
   const [showCaption, setCaption] = useState(false)
   const source = fileUrl(cut, 'proxy.mp4')
   const poster = ev?.frame ? fileUrl(cut, ev.frame) : undefined
+  const hasStill = Boolean(locked && poster && poster === stillReady)
+  const needsStill = Boolean(locked && poster && poster !== stillError && !hasStill)
   const ticks = Array.from({ length: 7 }, (_, i) => (duration * i) / 6)
   const wave = r.wave.length ? r.wave : Array.from({ length: 90 }, () => 0.03)
   return (
@@ -194,6 +200,10 @@ export function Player({ cut, jump, onPick, onFocus }: Props) {
               seek(jump.time, jump.playTo)
             }}
             onError={() => setBroken(true)}
+            onWaiting={() => setWaiting(true)}
+            onLoadedData={() => setWaiting(false)}
+            onCanPlay={() => setWaiting(false)}
+            onPlaying={() => setWaiting(false)}
             onPlay={() => {
               setPlaying(true)
               setPulse(false)
@@ -202,8 +212,26 @@ export function Player({ cut, jump, onPick, onFocus }: Props) {
             onSeeked={(e) => setTime(e.currentTarget.currentTime)}
             aria-label={cut.filename}
           />
-          {locked && poster && <img className="still" src={poster} alt={'识别证据 ' + ev.text} />}
-          {overlay && locked && box && (
+          {locked && poster && poster !== stillError && (
+            <img
+              key={poster}
+              className="still"
+              src={poster}
+              fetchPriority="high"
+              onLoad={() => setStillReady(poster)}
+              onError={() => {
+                setStillError(poster)
+                setStillReady('')
+              }}
+              alt={'识别证据 ' + ev.text}
+            />
+          )}
+          {!broken && !pulse && !hasStill && (waiting || needsStill) && (
+            <span role="status" className="loadingFrame">
+              <Spin text={needsStill ? '正在载入证据帧' : '正在载入视频'} />
+            </span>
+          )}
+          {overlay && hasStill && box && (
             <div
               className="ocrBox"
               style={{

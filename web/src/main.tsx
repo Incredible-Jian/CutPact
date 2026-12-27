@@ -12,7 +12,7 @@ import {
   RefreshCw,
 } from 'lucide-react'
 import type { Boot, Contract, Project, Reviewed, User, Version } from './types'
-import { call, message, ongoing, publicOnly, session } from './service'
+import { call, message, ongoing, publicOnly, session, fileUrl, order } from './service'
 import { Brand, ErrorLine, GitHub, Spin, useNotice } from './ui'
 import { Review } from './Review'
 import { Lab } from './Lab'
@@ -96,6 +96,20 @@ function App() {
         if (!res.ok) throw Error()
         const p = (await res.json()) as Project
         setDemo(p)
+        // Warm only the opening evidence image for each public example, not the movies.
+        if (publicOnly) {
+          for (const version of p.versions) {
+            const report = version.report
+            if (!report) continue
+            const top = [...report.findings].sort((a, b) => order(a) - order(b))[0]
+            const first = top?.evidence[0] || report.findings.find((f) => f.evidence.length)?.evidence[0]
+            const frame = first && report.evidence[first]?.frame
+            if (!frame) continue
+            const photo = new Image()
+            photo.fetchPriority = version.id === (args.get('demo') ?? 'v1') ? 'high' : 'low'
+            photo.src = fileUrl(version, frame)
+          }
+        }
         return p
       })
       let me: User | null = null
@@ -145,9 +159,9 @@ function App() {
   useEffect(() => {
     if (!ready) return
     const hash = sample ? 'demo=' + vid : page === 'version' ? 'cut=' + vid : 'projects'
-    history.replaceState(null, '', '#' + hash)
+    history.replaceState(null, '', '#' + hash + (dialog === 'lab' && sample ? '&lab=1' : ''))
     document.title = (page === 'library' ? '审片项目' : active?.name || '视频审片台') + ' · 帧契 CutPact'
-  }, [ready, page, vid, active?.name, sample])
+  }, [ready, page, vid, active?.name, sample, dialog])
   useEffect(() => {
     if (page !== 'library' || !user || !projects.some((p) => p.versions.some(ongoing))) return
     const timer = setTimeout(() => void list().catch((e) => fail(message(e))), 3200)

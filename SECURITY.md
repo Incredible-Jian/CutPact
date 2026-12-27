@@ -19,4 +19,4 @@
 
 ## 报告
 
-优先使用 GitHub 仓库 Security 页的私密报告入口（若已启用）。若不可用，只在公开 Issue 中请求建立私密联系，不附敏感细节。提供受影响版本、部署方式、影响范围和最小化的虚构样例。请勿上传真实客户素材、账号、日志原件、Cookie、API 密钥或工作区快照。
+优先使用 [GitHub 私密报告入口](https://github.com/Incredible-Jian/CutPact/security/advisories/new)。若不可用，只在公开 Issue 中请求建立私密联系，不附敏感细节。提供受影响版本、部署方式、影响范围和最小化的虚构样例。请勿上传真实客户素材、账号、日志原件、Cookie、API 密钥或工作区快照。
