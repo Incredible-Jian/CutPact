@@ -12,7 +12,7 @@ import time
 from .agent import ReviewAgent
 from .config import Settings
 from .db import audit, connect, dump, ident, initialize, now
-from .media import MediaError, normalize
+from .media import MediaError, normalize, probe
 from .schema import Contract
 from .verdict import compare
 
@@ -108,7 +108,10 @@ def execute_task(cfg, task, stop=None, worker_id=None):
         proxy = folder / "proxy.mp4"
         meta = json.loads(task["meta"])
         if not proxy.exists():
-            normalize(raw_path(cfg, task), proxy, meta, cfg, lambda: progress(4, "正在转码"))
+            count = normalize(raw_path(cfg, task), proxy, meta, cfg, lambda: progress(4, "正在转码"))
+        else:
+            count = probe(proxy, cfg)["frames"]
+        meta["proxy_frames"] = count
         contract = Contract.model_validate_json(task["contract"])
         report = ReviewAgent(cfg, contract, proxy, folder, meta, progress).run()
         progress(97, "对照上一版，保存证据", True)

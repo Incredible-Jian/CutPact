@@ -4,13 +4,15 @@
 
 ## 1 · Windows 发布包
 
-1. 从 [Releases](https://github.com/Incredible-Jian/CutPact/releases/latest) 同时下载工作台 ZIP 与 `SHA256SUMS.txt`。用 `Get-FileHash .\CutPact-0.1.0-studio.zip -Algorithm SHA256` 比对摘要。校验文件与 ZIP 来自同一发布渠道，核对能发现下载损坏，不能代替签名。
+1. 从 [Releases](https://github.com/Incredible-Jian/CutPact/releases/latest) 同时下载工作台 ZIP 与 `SHA256SUMS.txt`。用 `Get-FileHash .\CutPact-0.2.0-studio.zip -Algorithm SHA256` 比对摘要。校验文件与 ZIP 来自同一发布渠道，核对能发现下载损坏，不能代替签名。
 2. 将 ZIP 完整解压到本机可写目录。使用 64 位 Python 3.12，确保 `py -3.12 -V`、`ffmpeg -version` 和 `ffprobe -version` 可运行。FFmpeg 需包含 libx264、AAC 编码器。安装工具后请重新打开终端以加载 PATH。
 3. 双击 `start-with-speech.cmd` 或运行 `py -3.12 launch.py --speech`。只需画面检查可双击 `start.cmd`。依据锁文件安装至独立的 `.runtime`。首次准备需能访问 Python 包源，可选 ASR 另从上游下载并校验。启动时的诊断不会上传使用记录。
 4. 访问 [127.0.0.1:8793](http://127.0.0.1:8793)，点击「开始审片」。首次需创建管理员，密码至少 12 位。不要多人共用账号。安装器不提供默认账号。多人共用的主机首次启动之前请设置随机 `CUTPACT_SETUP_CODE`，并将值保存在私有密码管理器。
 5. 关闭服务请在启动窗口按 Ctrl+C。保留 `.data` 以及已有模型。升级前停止进程并做快照，解压到新目录后用恢复命令接入副本，同时保留原目录以便回退。
 
 只验证安装可执行 `py -3.12 launch.py --prepare` 或 `start-with-speech.cmd --prepare`。加入 `--speech` 可同时准备口播引擎，`--no-browser` 可关闭自动开页。首次安装结束后，原生发布包中的 Python 管理命令应使用 `.\.runtime\Scripts\python.exe`。后文用 `python` 表示已安装项目依赖的解释器。源码方式另需 Node.js 22.12+，见[开发说明](../CONTRIBUTING.md)。
+
+**从 0.1 升到 0.2**　先按第 6 节停止服务并备份。用 0.2 的恢复工具把旧快照还原到新目录，指向副本首次启动会自动把数据库从版本 1 升到 2，新增补查表。旧审阅不变。回退请启动旧程序并指向保留的旧数据，切勿让旧版打开升级后的库。切换后新增的记录不会自动同步回旧副本。
 
 ## 2 · 用三版样片做验收
 
@@ -22,6 +24,8 @@
 | V2 | 版本对比可见两处改善与一处新增问题。片尾只读到了“探索更多” |
 | V3 | 指定的片尾文案恢复。审核人需逐条确认，存在待修改项不能批准 |
 | 导出 | 导出 ZIP 并解压打开 `index.html`。可打印成 PDF。把 `review-markers.srt` 作为临时参考字幕轨导入剪辑器，交片前移除 |
+
+**复验补查**　V1 在 5.25 秒处暂停，点「补查这一帧」后前进一帧至 F0127，选择价格条款，填写理由并提交。检查截图中“59 元”与初检并列显示。已确认或豁免的对应条款会重开，提交新判断必须写依据。已终审的版本不可追加。每版单独允许 12 条补查。导出时检查 ZIP 内的 `supplements/`、JSON、CSV 和待处理 SRT 标记。公开演示只在页面内模拟这一过程，刷新后重置。
 
 用 `python -m scripts.verify_bundle review.zip --source examples/yuzu-v1.mp4` 验证首版审阅包，其他版本请换成对应原片。报告内含商单、复核意见、文件名和截图，应视作客户资料。审阅 ZIP 不包含原片。独立示例报告无需登录即可从发布页下载。
 
@@ -98,7 +102,7 @@ python -m scripts.snapshot check ../private-backups/studio-01
 python -m scripts.snapshot restore ../private-backups/studio-01 ../restored-studio-01
 ```
 
-[快照脚本](../scripts/snapshot.py)拒绝运行中或排队中的记录，检查 SQLite 完整性、外键、审计链、原片摘要、报告内部证据指纹与实际引用文件。它排除登录会话、尝试记录、心跳、临时上传、无主媒体和可重新计算的检查点。先在新目录校验再发布副本，不覆盖现有目录。模型、配置与外部密钥另行保管。摘要用于一致性核对，不能验证外部来源。
+[快照脚本](../scripts/snapshot.py)拒绝运行中或排队中的记录，检查 SQLite 完整性、外键、审计链、原片摘要、报告内部证据指纹、补查记录与截图及实际引用文件。它排除登录会话、尝试记录、心跳、临时上传、无主媒体和可重新计算的检查点。先在新目录校验再发布副本，不覆盖现有目录。模型、配置与外部密钥另行保管。摘要用于一致性核对，不能验证外部来源。
 
 恢复后把 `CUTPACT_DATA` 指向新目录，在隔离端口启动并重新登录，抽查权限、版本、回放、审计和导出。确认无误再切换。失败时停止新实例，继续使用保留的旧目录。Compose 用户可在宿主机先停止服务，使用 `docker compose cp studio:/var/lib/cutpact/. ./private-volume-copy` 将完整数据复制到新的受控目录，原生安装依赖后把 `CUTPACT_DATA` 指向该目录运行快照流程。恢复时先在新环境验证，并确认挂载目录对容器用户 11001 可写。
 

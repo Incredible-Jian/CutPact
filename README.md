@@ -25,7 +25,7 @@
 | [V2 · 修改](https://incredible-jian.github.io/CutPact/#demo=v2) | 打开「版本对比」，点新增问题 | 两处原问题改善。片尾变为「探索更多」，商单指定的画面文案「立即选购」证据不足 |
 | [V3 · 复查](https://incredible-jian.github.io/CutPact/#demo=v3) | 检查片尾，再试「提交审阅」 | 找回指定文案。所有初检项均有匹配或抽样未见，仍须人工复核才能批准 |
 
-**要在没有网络的会议室演示？** [下载离线交互样片](https://github.com/Incredible-Jian/CutPact/releases/download/v0.1.0/CutPact-0.1.0-offline-demo.zip)，解压后用 Chrome 或 Edge 打开 `CutPact-offline-demo.html`。三版视频、口播、取证轨迹和逐帧实验均内置，不需要安装 Python。
+**要在没有网络的会议室演示？** [下载离线交互样片](https://github.com/Incredible-Jian/CutPact/releases/download/v0.2.0/CutPact-0.2.0-offline-demo.zip)，解压后用 Chrome 或 Edge 打开 `CutPact-offline-demo.html`。三版视频、口播、取证轨迹和逐帧实验均内置，不需要安装 Python。
 
 **在线页仅使用预先实跑的虚构样片，浏览器不接收客户文件。** 可模拟复核、查看执行轨迹和导出示例。上传真实视频、管理成员及持久保存审阅结论请使用自托管版。演示素材、商品与语音来源见[素材记录](docs/ASSETS.md)。
 
@@ -33,12 +33,15 @@
 
 - **一份可核对的商单**。保留原句，生成价格、指定文字、避用词、时间窗口、时长、画幅、黑场、静音和人工项。支持手动修正，在项目内按同一清单复检。可选语言模型只接收本地规则未解析的句子。
 - **可回到原片的证据**。LangGraph 先扫描画面和音轨，再在有限 OCR 预算内选帧、核对、补查。点击命中框看对应帧，点击转写回听原声。原价、优惠、低置信度、缺失通道和混合金额保留给人核实。
+- **指定一帧追问**。看到疑似漏检，暂停并点「补查这一帧」，逐帧微调，说明要核对哪条要求。系统保留初检和追加的截图、文字、操作者及理由。受影响的确认或豁免会重开，须写明依据再签核。
 - **版本之间的差异**。以同一要求的稳定标识对齐初检变化。改进、退步和证据不足分别列示，上一版的批准不会带到新版。
 - **能交接的记录**。四种角色、可选双人复核、修订号冲突检测、任务恢复、工作区配额、操作摘要链。ZIP 含可打印 HTML、证据图、CSV、待修改项 SRT、完整 JSON 与 SHA-256 清单。默认不打包客户原片。
 - **可以反驳的实验**。提供生成器、冻结协议、每次选帧及失败样本。没有把对话生成的结论当作实际检测记录。
 
 <details>
-<summary>查看第二版对比和取证轨迹</summary>
+<summary>查看指定帧补查、第二版对比和取证轨迹</summary>
+
+![在 F127 追加价格证据，初检报告仍完整保留](docs/images/reinspect.png)
 
 ![新版本修复价格却引入片尾遗漏](docs/images/compare.png)
 
@@ -52,11 +55,11 @@
 
 ### Windows 发布包
 
-1. 从 [Releases](https://github.com/Incredible-Jian/CutPact/releases/latest) 下载 `CutPact-0.1.0-studio.zip` 并解压到可写目录。预先安装 64 位 Python 3.12 或 3.13，以及包含 ffprobe、libx264 和 AAC 的 FFmpeg，并加入 PATH。主要验证环境为 Python 3.12。
+1. 从 [Releases](https://github.com/Incredible-Jian/CutPact/releases/latest) 下载 `CutPact-0.2.0-studio.zip` 并解压到可写目录。预先安装 64 位 Python 3.12 或 3.13，以及包含 ffprobe、libx264 和 AAC 的 FFmpeg，并加入 PATH。主要验证环境为 Python 3.12。
 2. 双击 `start-with-speech.cmd` 运行完整体验。首次会安装锁定的依赖，下载并校验约 158 MiB 的 SenseVoiceSmall 压缩包。仅需画面检查可用 `start.cmd`，口播相关项会提示证据不足。首次联网安装完成后，核心分析可离线运行。大文件下载受限时可以[离线安装语音模型](docs/OPERATIONS.md#offline-model)。
 3. 打开 [本机工作台](http://127.0.0.1:8793)，右上角点击「开始审片」，设置管理员，无默认密码。新建项目 → 填入样例 → 解析要求 → 逐项检查并确认 → 依次提交 `examples/yuzu-v1.mp4` 至 `yuzu-v3.mp4`。每次分析完成后再加下一版。
 
-只想看交接效果，可直接[下载 V1 的离线审阅包](https://github.com/Incredible-Jian/CutPact/releases/download/v0.1.0/CutPact-0.1.0-sample-review.zip)，解压打开 `index.html`。不含原片和客户数据。
+只想看交接效果，可直接[下载 V1 的离线审阅包](https://github.com/Incredible-Jian/CutPact/releases/download/v0.2.0/CutPact-0.2.0-sample-review.zip)，解压打开 `index.html`。不含原片和客户数据。
 
 **发布包内置前端，无需 Node 或付费模型密钥。** 请留出足够的磁盘空间。启动器只写入本项目的 `.runtime`、`.data`、`models` 等本地目录。源代码 ZIP 不含编译后的页面。
 
@@ -100,6 +103,15 @@ Docker Compose、反向代理、离线模型、备份和故障恢复参见[运�
 
 相对均匀取帧增加 41.7 个百分点，视频级配对重抽样 95% 百分位区间为 29.2–54.2 个百分点。仍有 11 个漏检，其中 8 个来自描边字。第 073 号是旧方法赢的反例。OCR 次数相同，CPU 成本不同。**这是合成短时文字定位实验，未衡量真实广告通过率、客户节省工时或收入。**
 
+**亲手复查一次漏检。** 打开[选帧实验室](https://incredible-jian.github.io/CutPact/#demo=v1&lab=1) →「四组都漏检」→「补读当前帧 · F101」。四组都错过了只出现一帧的“限时加赠”。已知真值后再读这一帧能找回文字，说明这一次失败发生在选帧阶段。补读使用另外保存的 OCR 记录，计分仍为 61/72。
+
+<details>
+<summary>查看这个反例的逐帧记录</summary>
+
+![第 014 支样片的 32 个取帧点均在真实事件之外，补读 F101 找回文字](docs/images/lab-recheck.png)
+
+</details>
+
 ```bash
 python -m scripts.verify_research
 python -m pytest -q
@@ -114,7 +126,7 @@ npm --prefix web test
 |---|---|
 | 有限预算的二次取证 | [LangGraph 图](cutpact/agent.py) · [笔画变化](cutpact/vision.py) · [媒体工具](cutpact/media.py) |
 | 原句约束和判定边界 | [商单解析](cutpact/brief.py) · [结构与标识](cutpact/schema.py) · [判定及版本差异](cutpact/verdict.py) |
-| 人工审批、异步任务和导出 | [路由](cutpact/api.py) · [任务处理](cutpact/worker.py) · [审阅包](cutpact/reports.py) |
+| 人工审批、异步任务和导出 | [路由](cutpact/api.py) · [任务处理](cutpact/worker.py) · [补查与重开](cutpact/supplements.py) · [审阅包](cutpact/reports.py) |
 | 工作台与交互实验 | [React](web/src) · [浏览器验收](web/tests/review.spec.ts) · [可复现研究](research) |
 | 试点与恢复 | [配对工时与漏检统计](scripts/pilot_metrics.py) · [双人试点模板](examples/pilot-template.csv) · [离线快照](scripts/snapshot.py) |
 | 研究和试点 | [论文与方法](docs/LITERATURE.md) · [架构决策](docs/ARCHITECTURE.md) · [试点方案](docs/PILOT.md) |

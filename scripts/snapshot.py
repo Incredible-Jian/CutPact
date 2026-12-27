@@ -18,6 +18,7 @@ from pathlib import Path
 
 from cutpact.config import Settings
 from cutpact.db import connect, dump, verify_audit
+from cutpact.proof import validate_supplement
 
 INDEX = "cutpact-snapshot.json"
 DATABASE = "cutpact.sqlite3"
@@ -43,7 +44,8 @@ def regular(root, rel):
 def inventory(db):
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA trusted_schema = OFF")
-    if db.execute("PRAGMA user_version").fetchone()[0] != V1:
+    schema = db.execute("PRAGMA user_version").fetchone()[0]
+    if schema not in (1, 2):
         raise ValueError("Unsupported data schema")
     if (
         db.execute("PRAGMA integrity_check").fetchone()[0] != "ok"
@@ -76,6 +78,12 @@ def inventory(db):
             or report["source_sha256"] != v["sha256"]
         ):
             raise ValueError("Inconsistent report")
+        if schema == 2:
+            for image in db.execute("SELECT * FROM supplements WHERE vid=?", (uid,)):
+                record = json.loads(image["record"])
+                if any(record[k] != image[k] for k in ("vid", "id", "rule_id", "frame")):
+                    raise ValueError("Mismatched supplemental records")
+                validate_supplement(record, image["jpeg"], report, uid)
         for evidence in report["evidence"].values():
             frame = evidence.get("frame")
             if frame:

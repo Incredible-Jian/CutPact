@@ -6,6 +6,8 @@ import json
 import zipfile
 from pathlib import Path
 
+from cutpact.proof import validate_supplement
+
 
 def verify(path, source=None):
     with zipfile.ZipFile(path, "r") as z:
@@ -39,12 +41,25 @@ def verify(path, source=None):
                 event = report["evidence"][key]
                 if event.get("frame") and "frames/" + event["frame"] not in files:
                     raise ValueError("Evidence image missing")
+        extra_ids = set()
+        for entry in payload.get("supplements", []):
+            sid = entry["id"]
+            if sid in extra_ids:
+                raise ValueError("Duplicate supplemental record")
+            extra_ids.add(sid)
+            filename = f"supplements/{sid}.jpg"
+            if filename not in files:
+                raise ValueError("Missing supplemental frame")
+            validate_supplement(entry, z.read(filename), report, payload["version"]["id"])
+        if {n for n in files if n.startswith("supplements/")} != {f"supplements/{s}.jpg" for s in extra_ids}:
+            raise ValueError("Unexpected supplemental frame")
         if source:
             with Path(source).open("rb") as f:
                 if hashlib.file_digest(f, "sha256").hexdigest() != source_hash:
                     raise ValueError("Wrong source video")
         return {
             "entries": len(files),
+            "supplements": len(extra_ids),
             "source_checked": bool(source),
             "evidence_digest": report["evidence_digest"],
         }

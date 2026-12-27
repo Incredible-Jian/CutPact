@@ -10,16 +10,23 @@ import {
   Play,
   RotateCcw,
   ScanLine,
+  ScanSearch,
   Volume2,
   VolumeX,
 } from 'lucide-react'
 import { clsx } from 'clsx'
 import { Spin } from './ui'
 import type { Jump, Reviewed } from './types'
-import { fileUrl, minutes, risk, titleOf } from './service'
+import { fileUrl, minutes, risk, titleOf, lastProxyFrame } from './service'
 
-type Props = { cut: Reviewed; jump: Jump; onPick: (key: string) => void; onFocus: (time: number) => void }
-export function Player({ cut, jump, onPick, onFocus }: Props) {
+type Props = {
+  cut: Reviewed
+  jump: Jump
+  onPick: (key: string) => void
+  onFocus: (time: number) => void
+  onInspect?: (n: number) => void
+}
+export function Player({ cut, jump, onPick, onFocus, onInspect }: Props) {
   const video = useRef<HTMLVideoElement>(null)
   const shell = useRef<HTMLElement>(null)
   const clipEnd = useRef<number | undefined>(undefined)
@@ -132,6 +139,7 @@ export function Player({ cut, jump, onPick, onFocus }: Props) {
     else setFull(true)
   }
   const pct = Math.min(100, Math.max(0, (time / duration) * 100))
+  const frameAt = (t: number) => Math.max(0, Math.min(lastProxyFrame(r.meta), Math.floor(t * 24 + 0.013)))
   const markers = r.findings
     .filter((f) => risk(f) && f.evidence.length)
     .map((f, i) => ({
@@ -258,11 +266,32 @@ export function Player({ cut, jump, onPick, onFocus }: Props) {
             </button>
           )
         )}
-        <button className="focusTime" title="查看附近识别内容" onClick={() => onFocus(time)}>
+        <button
+          className="focusTime"
+          title="查看附近识别内容"
+          onClick={() => {
+            video.current?.pause()
+            onFocus(time)
+          }}
+        >
           <Crosshair size={14} />
           查看此处证据
         </button>
-        <span className="frameCount">F{String(Math.round(time * 24)).padStart(4, '0')}</span>
+        {onInspect && (
+          <button
+            className="focusTime inspectFrame"
+            aria-label="补查这一帧"
+            title="暂停并对该画面补查一次文字"
+            onClick={() => {
+              const v = video.current
+              v?.pause()
+              onInspect(frameAt(locked ? time : (v?.currentTime ?? time)))
+            }}
+          >
+            <ScanSearch size={14} /> 补查这一帧
+          </button>
+        )}
+        <span className="frameCount">F{String(frameAt(time)).padStart(4, '0')}</span>
       </div>
       <div className="playerFoot">
         <div className="transport">

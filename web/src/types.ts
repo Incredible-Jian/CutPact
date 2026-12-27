@@ -39,7 +39,15 @@ export type Comparison = Record<
   string[]
 >
 export type Report = {
-  meta: { width: number; height: number; bytes: number; duration: number; audio: boolean; codec: string }
+  meta: {
+    width: number
+    height: number
+    bytes: number
+    duration: number
+    audio: boolean
+    codec: string
+    proxy_frames?: number
+  }
   contract: Contract
   rules: Record<string, Rule>
   findings: Finding[]
@@ -68,6 +76,22 @@ export type Vote = {
   actor: string
   at: number
 }
+export type FrameLine = { text: string; score: number; box: number[] }
+export type Supplement = {
+  id: string
+  vid: string
+  rule_id: string
+  frame: number
+  time: number
+  note: string
+  actor: string
+  at: number
+  lines: FrameLine[]
+  was_sampled: boolean
+  in_window: boolean
+  superseded?: Vote | null
+  digest?: string
+}
 export type Verdict = 'approved' | 'returned'
 export type Version = {
   id: string
@@ -90,6 +114,7 @@ export type Version = {
   parent?: string
   report?: Report
   decisions?: Record<string, Vote>
+  supplements?: Supplement[]
 }
 export type Reviewed = Version & { report: Report; decisions: Record<string, Vote> }
 export type Project = { id: string; name: string; contract: Contract; created?: number; versions: Version[] }

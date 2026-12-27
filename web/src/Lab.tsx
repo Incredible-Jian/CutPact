@@ -4,6 +4,7 @@ import { clsx } from 'clsx'
 import { Modal, Spin } from './ui'
 import { minutes, repo } from './service'
 import { demoAsset } from './assets'
+import { LabReading } from './Reinspect'
 import './lab.css'
 
 const methods = { uniform: '均匀抽帧', adaptive: '变化与覆盖', dense: '提高扫描频率', precise: '笔画变化引导' }
@@ -221,6 +222,7 @@ function Replay({ item, lesson }: { item: Item; lesson: string }) {
           </div>
         ))}
         <p className="labSmall">橙色竖带为贴片实际区间，圆点为选中的帧。点击任意圆点回看。</p>
+        <LabReading sample={String(c.id)} frame={frame} stop={() => video.current?.pause()} />
       </div>
     </div>
   )

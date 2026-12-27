@@ -6,6 +6,7 @@ import contextlib
 import json
 import math
 import subprocess
+import threading
 import time
 from dataclasses import dataclass
 from functools import lru_cache
@@ -108,6 +109,7 @@ def probe(path: Path, cfg: Settings) -> dict:
         "height": height,
         "format": fmt,
         "duration": round(duration, 3),
+        "frames": frames,
         "audio": any(s["codec_type"] == "audio" for s in streams),
         "codec": video["codec_name"],
         "video_index": video["index"],
@@ -179,6 +181,7 @@ def normalize(path: Path, out: Path, meta: dict, cfg: Settings, guard=None):
         if abs(normalized["duration"] - meta["duration"]) > 0.35:
             raise MediaError("转码后时长不一致，需要人工检查源文件。")
         tmp.replace(out)
+        return normalized["frames"]
     finally:
         tmp.unlink(missing_ok=True)
 
@@ -388,9 +391,14 @@ def ocr_engine():
     )
 
 
+_ocr_lock = threading.Lock()
+
+
 def ocr_frame(frame, at: float, frame_name: str):
     h, w = frame.shape[:2]
-    result, _ = ocr_engine()(frame, use_cls=False)
+    # Worker and an on-demand reviewer can share one RapidOCR instance.
+    with _ocr_lock:
+        result, _ = ocr_engine()(frame, use_cls=False)
     snippets = []
     for box, text, score in (result or [])[:80]:
         points = np.asarray(box, dtype=float) / np.array([w, h])
@@ -419,8 +427,12 @@ def grab(cap, at: float):
     return frame, number / FPS
 
 
-def save_jpeg(frame, path):
+def jpeg_bytes(frame):
     ok, data = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, 88])
     if not ok:
         raise MediaError("证据帧编码失败。")
-    path.write_bytes(data.tobytes())
+    return data.tobytes()
+
+
+def save_jpeg(frame, path):
+    path.write_bytes(jpeg_bytes(frame))

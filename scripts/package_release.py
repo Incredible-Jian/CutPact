@@ -1,7 +1,7 @@
 """Build a precompiled studio and a standalone, verifiable review sample.
 
-Run both web builds on a clean checkout before packaging. The only non-Git
-inputs admitted into the publication tree are compiled UI assets under web/dist.
+Run the studio and offline web builds on a clean checkout before packaging.
+The only non-Git inputs are the compiled UIs and the sample's decoded frame.
 """
 
 from __future__ import annotations
@@ -16,9 +16,12 @@ import tempfile
 import zipfile
 from pathlib import Path, PurePosixPath
 
-from cutpact import __version__
+from cutpact import __version__, media
 from cutpact.config import ROOT
+from cutpact.db import ident, now
+from cutpact.proof import fingerprint
 from cutpact.reports import bundle
+from scripts.offline_demo import write as write_demo
 from scripts.verify_bundle import verify
 
 PREFIX = f"CutPact-{__version__}"
@@ -81,6 +84,7 @@ def build_studio(output: Path):
             relative = p.relative_to(dist).as_posix()
             if p.suffix not in ALLOWED_DIST or relative.split("/")[0] not in {
                 "assets",
+                "replays",
                 "lab",
                 "showcase",
                 "index.html",
@@ -99,6 +103,7 @@ def build_studio(output: Path):
         for required in (
             "web/dist/index.html",
             "web/dist/THIRD-PARTY-NOTICES.txt",
+            *(f"web/dist/replays/{key}.json" for key in ("6", "14", "70", "73", "v1", "v2", "v3")),
             "launch.py",
             "start.cmd",
             "start-with-speech.cmd",
@@ -115,7 +120,37 @@ def sample_report(output: Path):
     cut = dict(project["versions"][0])
     report = cut.pop("report")
     decisions = cut.pop("decisions")
-    output.write_bytes(bundle(project["name"], cut, report, decisions, folder / "v1"))
+    # Demonstrate an extra read with real proxy pixels and a clearly labelled simulated reviewer.
+    path = folder / "v1" / "proxy.mp4"
+    replay = json.loads((WEB / "public" / "replays" / "v1.json").read_bytes())
+    if hashlib.sha256(path.read_bytes()).hexdigest() != replay["sha256"]:
+        raise ValueError("Incorrect source for example")
+    frame = 127
+    with media.capture(path) as cap:
+        pixels, at = media.grab(cap, frame / media.FPS)
+    jpeg = media.jpeg_bytes(pixels)
+    item = {
+        "id": ident(),
+        "vid": cut["id"],
+        "rule_id": next(k for k, rule in report["rules"].items() if rule["kind"] == "price"),
+        "actor": "演示审核人（模拟）",
+        "at": now(),
+        "frame": frame,
+        "time": round(at, 3),
+        "source_sha256": cut["sha256"],
+        "initial_digest": report["evidence_digest"],
+        "image_sha256": hashlib.sha256(jpeg).hexdigest(),
+        "was_sampled": any(round(t * media.FPS) == frame for t in report["coverage"]["used"]),
+        "in_window": True,
+        "lines": replay["readings"][frame],
+        "method": "PP-OCRv4",
+        "note": "示例操作 · 再看一帧，核对价签是否仍写着 59 元。",
+        "superseded": None,
+    }
+    item["digest"] = fingerprint(item)
+    output.write_bytes(
+        bundle(project["name"], cut, report, decisions, folder / "v1", [item], {item["id"]: jpeg})
+    )
     verify(output, ROOT / "examples" / "yuzu-v1.mp4")
 
 
@@ -133,8 +168,10 @@ def main():
         sample = folder / f"{PREFIX}-sample-review.zip"
         build_studio(studio)
         sample_report(sample)
+        archive = write_demo(Path(tmp) / "offline")
+        demo = archive.rename(folder / archive.name)
         lines = []
-        for p in (studio, sample):
+        for p in (studio, sample, demo):
             with p.open("rb") as f:
                 lines.append(hashlib.file_digest(f, "sha256").hexdigest() + "  " + p.name + "\n")
         (folder / "SHA256SUMS.txt").write_text("".join(lines), encoding="ascii", newline="\n")

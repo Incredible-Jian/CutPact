@@ -27,4 +27,5 @@ def test_release_deny_private_files(path):
 def test_public_review_is_complete(tmp_path):
     path = tmp_path / "example.zip"
     sample_report(path)
-    assert verify(path)["entries"] > 4
+    check = verify(path)
+    assert check["entries"] > 4 and check["supplements"] == 1

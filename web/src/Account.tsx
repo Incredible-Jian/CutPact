@@ -155,12 +155,16 @@ export function Install({ close }: { close: () => void }) {
 }
 export function Guide({ close }: { close: () => void }) {
   return (
-    <Modal title="三步看懂帧契" onClose={close}>
+    <Modal title="四步看懂帧契" onClose={close}>
       <div className="steps">
         {[
           [
             '先听价格，再看画面',
             '点 V1 价格卡里的口播，回听“到手价三十九元”。再点画面证据，核对 05.25 秒的 59 元。',
+          ],
+          [
+            '对暂停画面追加证据',
+            '按方向键细调画面，再点「补查这一帧」。选择对应商单要求并说明原因。补查会单独保留，已有通过或豁免结论须重审。',
           ],
           ['看看改稿引入了什么问题', '切到 V2，打开版本对比。两处问题已改善，但片尾文案换成了“探索更多”。'],
           [

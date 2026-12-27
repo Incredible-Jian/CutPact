@@ -42,7 +42,8 @@ export function DecisionDialog({
     ...(!blocked ? ['waived' as const] : []),
     ...(current ? ['reset' as const] : []),
   ]
-  const needsNote = value !== 'reset' && (risk(f) || value !== 'confirmed')
+  const extras = (cut.supplements || []).filter((x) => x.rule_id === f.rule_id)
+  const needsNote = value !== 'reset' && (risk(f) || value !== 'confirmed' || extras.length > 0)
   async function commit() {
     setWork(true)
     setError('')
@@ -71,6 +72,16 @@ export function DecisionDialog({
       <div className="summaryBox">
         <h3>{titleOf(f, cut.report.rules[f.rule_id])}</h3>
         <p>{f.reason}</p>
+        {extras.map((x) => (
+          <p key={x.id}>
+            <b>
+              补查 F{x.frame} · {minutes(x.time)}
+            </b>
+            　{x.note}　{!x.in_window ? '窗口外，仅供定位' : ''}
+            <br />
+            {x.lines.map((line) => line.text).join(' / ') || '未读到文字'}
+          </p>
+        ))}
       </div>
       <div className="choices">
         {choices.map((k) => (
@@ -117,7 +128,11 @@ export function DecisionDialog({
 export function blocking(cut: Reviewed) {
   return Object.entries(cut.report.rules).filter(([k, r]) => {
     const action = cut.decisions[k]?.resolution
-    return action === 'fix' || (r.severity === 'blocking' && !['confirmed', 'waived'].includes(action))
+    return (
+      action === 'fix' ||
+      ((r.severity === 'blocking' || cut.supplements?.some((x) => x.rule_id === k)) &&
+        !['confirmed', 'waived'].includes(action))
+    )
   })
 }
 export function CloseDialog({
@@ -209,7 +224,9 @@ export function CloseDialog({
 function memo(cut: Reviewed) {
   const r = cut.report
   const rows = r.findings.filter(
-    (f) => cut.decisions[f.rule_id]?.resolution === 'fix' || (!cut.decisions[f.rule_id] && risk(f)),
+    (f) =>
+      cut.decisions[f.rule_id]?.resolution === 'fix' ||
+      (!cut.decisions[f.rule_id] && (risk(f) || cut.supplements?.some((x) => x.rule_id === f.rule_id))),
   )
   const head = [
     r.contract.name + ' · V' + cut.n + ' 修改清单',
@@ -227,6 +244,17 @@ function memo(cut: Reviewed) {
       i + 1 + '. ' + r.rules[f.rule_id].label + '（' + status[f.status] + '）',
       f.reason,
       points,
+      ...(cut.supplements || [])
+        .filter((x) => x.rule_id === f.rule_id)
+        .map(
+          (x) =>
+            minutes(x.time) +
+            ' 人工补查 F' +
+            x.frame +
+            ' · ' +
+            x.note +
+            (!x.in_window ? '（窗口外，仅供定位）' : ''),
+        ),
       cut.decisions[f.rule_id]?.note || f.action,
     ]
       .filter(Boolean)
@@ -251,6 +279,18 @@ function csv(cut: Reviewed) {
         vote?.note || '',
       ])
     }
+  }
+  for (const x of cut.supplements || []) {
+    const vote = cut.decisions[x.rule_id]
+    lines.push([
+      r.rules[x.rule_id].label || '',
+      x.in_window ? '人工指定补查' : '人工补查 · 窗口外',
+      minutes(x.time),
+      '画面 F' + x.frame,
+      x.lines.map((l) => l.text).join(' / '),
+      vote ? voteNames[vote.resolution] : '',
+      x.note + (vote?.note ? ' · ' + vote.note : ''),
+    ])
   }
   return (
     '\uFEFF' +

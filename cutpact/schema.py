@@ -111,6 +111,13 @@ class AddMember(UserInput):
     role: Literal["editor", "reviewer", "viewer"]
 
 
+class FrameRequest(Strict):
+    rule_id: str = Field(pattern=r"^[a-f0-9]{16}$")
+    frame: int = Field(strict=True, ge=0, lt=4320)
+    revision: int = Field(strict=True, ge=0)
+    note: str = Field(min_length=2, max_length=250)
+
+
 class Decision(Strict):
     resolution: Literal["confirmed", "waived", "fix", "reset"]
     note: str = Field(default="", max_length=500)

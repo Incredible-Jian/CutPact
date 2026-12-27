@@ -54,7 +54,7 @@ def assemble(dist: Path):
         if relative in ("index.html", script[1], style[1], "THIRD-PARTY-NOTICES.txt"):
             continue
         if not re.fullmatch(
-            r"(mark\.svg|lab/(results\.json|[0-9]+\.mp4)|showcase/(project\.json|v[123]/(f[0-9]{5}\.jpg|proxy\.mp4)))",
+            r"(mark\.svg|replays/(v[123]|70|73|14|6)\.json|lab/(results\.json|[0-9]+\.mp4)|showcase/(project\.json|v[123]/(f[0-9]{5}\.jpg|proxy\.mp4)))",
             relative,
         ):
             raise ValueError(f"Unexpected sample asset: {relative}")
@@ -65,6 +65,9 @@ def assemble(dist: Path):
             f'<script type="application/octet-stream" id="sample:./{relative}" data-mime="{MIME[f.suffix]}">'
             f"{b64(data)}</script>"
         )
+    for key in ("6", "14", "70", "73", "v1", "v2", "v3"):
+        if not (dist / "replays" / f"{key}.json").is_file():
+            raise ValueError(f"Missing frame replay: {key}")
     notices = html.escape((dist / "THIRD-PARTY-NOTICES.txt").read_text("utf8"))
     body = "".join(assets) + f'<template id="third-party-notices">{notices}</template>'
     return index.replace("</body>", body + f'<script type="module">{js}</script></body>')
@@ -82,6 +85,7 @@ def write(out: Path):
     with archive.open("rb") as f:
         digest = hashlib.file_digest(f, "sha256").hexdigest()
     print(f"{digest}  {archive.name}")
+    return archive
 
 
 if __name__ == "__main__":

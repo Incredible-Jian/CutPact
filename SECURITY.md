@@ -1,11 +1,12 @@
 # 安全边界与问题报告
 
-适用版本为 0.1 系列。首选场景是单机与可信工作室的小范围试点。请勿直接开放公网注册或接收匿名用户视频。GitHub Pages 只展示虚构样片。
+适用版本为 0.2 系列。首选场景是单机与可信工作室的小范围试点。请勿直接开放公网注册或接收匿名用户视频。GitHub Pages 只展示虚构样片。
 
 ## 已实施的保护
 
 - 登录使用 Argon2id 密码哈希、服务端会话、12 小时有效期和 HttpOnly、SameSite=Strict Cookie。已认证写请求还检查 CSRF 令牌。写请求核对存在的 Origin 和跨站标志。反向代理必须显式指定外部来源、主机白名单及安全 Cookie。参照 [OWASP 密码存储](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) 与[会话管理](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)。
 - 逐请求检查工作区成员和角色。媒体路径由服务端控制，仅允许读取已完成版的代理和指定格式的帧。没有公共原片地址。项目取证、审批、导出和成员变动会留下记录。参照 [OWASP 授权指南](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)。
+- 补查图片与记录存入本机数据库。补查仅对拥有审阅权限的成员开放，推理前后核对工作区权限及版本。每版上限 12 条。导出及备份会包含截图、旧决定和自由文本，分享前请检查是否含有敏感信息。
 - 请求体、容器、媒体流、尺寸、片长、帧数、待处理数与原片配额受限。FFmpeg 只使用程序指定的解复用器和本地文件协议，参数以数组传递。代理去除外来元数据和多余轨道。参照 [OWASP 文件上传](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html) 与 [FFmpeg 协议文档](https://ffmpeg.org/ffmpeg-protocols.html)。
 - 页面采用同源策略及 CSP。HTML 导出转义可变内容，CSV 对公式前缀作防护。语言模型默认未启用，模型响应需要结构和原句校验。运行时不需要把视频上传给大模型。
 

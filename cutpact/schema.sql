@@ -43,5 +43,9 @@ CREATE TABLE IF NOT EXISTS audit(
 );
 CREATE INDEX IF NOT EXISTS audit_scope ON audit(ws,seq);
 CREATE TABLE IF NOT EXISTS worker_heartbeats(id TEXT PRIMARY KEY,ts INTEGER NOT NULL);
-PRAGMA user_version=1;
+CREATE TABLE IF NOT EXISTS supplements(
+ id TEXT PRIMARY KEY,vid TEXT NOT NULL REFERENCES versions(id),rule_id TEXT NOT NULL,frame INTEGER NOT NULL,
+ record TEXT NOT NULL,jpeg BLOB NOT NULL, UNIQUE(vid,rule_id,frame)
+);
+PRAGMA user_version=2;
 COMMIT;

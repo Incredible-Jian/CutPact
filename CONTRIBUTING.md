@@ -47,6 +47,8 @@ Remove-Item Env:CUTPACT_TEST_URL
 
 ### 打包自托管工作台
 
-发布包由 `python -m scripts.package_release --output .studio/release-build` 构建。使用干净的已提交版本，先完成上述构建和测试，并选择尚不存在的输出目录。脚本从当前 Git 提交和已编译前端组包，独立核对样例报告的证据与原片摘要。
+发布包由 `python -m scripts.package_release --output .studio/release-build` 构建。使用干净的已提交版本，先完成上述构建和测试，并选择尚不存在的输出目录。脚本从当前 Git 提交和已编译前端组包，独立核对样例报告的初检、补查与原片摘要。工作台、离线交互样片和审阅样例的 SHA-256 均在同一个清单中。
+
+如要重建逐帧演示，在干净的工作副本上运行 `python -m scripts.build_replays`。已有记录的版本、源片摘要和长度必须一致才会跳过。构建器拒绝替换不匹配的记录。需要更换公开素材时，保留旧记录副本并为新素材准备空输出目录。与评测分开核对 `tests/test_replays.py` 和 `tests/test_research.py`。
 
 查看 [.github/workflows/verify.yml](.github/workflows/verify.yml) 了解 Ubuntu 与容器的检查流程。研究改动先冻结协议、约束、负例与预期指标，另选输出目录，保留不理想的结果。禁止把个人数据、真实商单、私有权重、本机绝对路径或凭据放入公开仓库。

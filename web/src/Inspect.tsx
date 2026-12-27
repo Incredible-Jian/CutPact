@@ -20,6 +20,7 @@ import {
 import type { Evidence, Finding, Jump, Report, Reviewed } from './types'
 import { fileUrl, minutes, order, risk, sources, status, titleOf, voteNames } from './service'
 import { Empty, Indicator, Modal } from './ui'
+import { ExtraCards } from './Reinspect'
 
 export type InspectorProps = {
   cut: Reviewed
@@ -46,7 +47,9 @@ export function Checklist({
   const r = cut.report
   const [expanded, setExpanded] = useState(true)
   const [openBrief, setBrief] = useState(false)
-  const hits = r.findings.filter(risk)
+  const hits = r.findings.filter(
+    (f) => risk(f) || (!cut.decisions[f.rule_id] && cut.supplements?.some((x) => x.rule_id === f.rule_id)),
+  )
   const pending = r.findings.filter((f) => !cut.decisions[f.rule_id])
   const shown = (filter === 'risk' ? hits : filter === 'pending' ? pending : r.findings)
     .slice()
@@ -99,6 +102,7 @@ export function Checklist({
           const rule = r.rules[id],
             decision = cut.decisions[id]
           const active = selected === id && expanded
+          const extra = (cut.supplements || []).filter((x) => x.rule_id === id)
           return (
             <article key={id} data-rule={id} className={clsx('finding', f.status, { active })}>
               <button
@@ -118,7 +122,7 @@ export function Checklist({
                 {decision ? (
                   <small className={clsx('pill', decision.resolution)}>{voteNames[decision.resolution]}</small>
                 ) : (
-                  <small>{status[f.status]}</small>
+                  <small>{extra.length ? '补查待核' : status[f.status]}</small>
                 )}
                 <ChevronRight size={14} className={clsx('chev', { open: active })} />
               </button>
@@ -129,6 +133,7 @@ export function Checklist({
                     {rule.severity === 'note' ? ' · 提醒项' : ''}
                   </p>
                   <EvidenceRows cut={cut} f={f} jump={jump} locate={locate} />
+                  <ExtraCards cut={cut} items={extra} go={(time) => locate({ time })} />
                   {f.action && risk(f) && <p className="actionTip">{f.action}</p>}
                   {decision && (
                     <p className="decisionNote">

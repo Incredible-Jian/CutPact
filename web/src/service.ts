@@ -1,7 +1,12 @@
 import { demoAsset, offlineDemo } from './assets'
-import type { Finding, Rule, Version, User } from './types'
+import type { Finding, Rule, Version, User, Report } from './types'
 export const repo = 'https://github.com/Incredible-Jian/CutPact'
 export const publicOnly = import.meta.env.MODE === 'showcase' || offlineDemo
+// Older reports only stored rounded duration. New reports include the proxy video track count.
+export function lastProxyFrame(meta: Report['meta']) {
+  const frames = Math.min(Math.ceil(meta.duration * 24), meta.proxy_frames ?? Math.round(meta.duration * 24))
+  return Math.max(0, frames - 1)
+}
 let csrf = ''
 export function session(user?: User | null) {
   csrf = user?.csrf || ''

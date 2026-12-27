@@ -30,7 +30,7 @@ def protect_csv(value):
     return "'" + s if s.lstrip().startswith(("=", "+", "-", "@", "\t", "\r")) else s
 
 
-def marker_csv(report, decisions):
+def marker_csv(report, decisions, extras=()):
     stream = io.StringIO(newline="")
     table = csv.writer(stream)
     table.writerow(["开始", "结束", "条款", "检测", "证据来源", "识别内容", "操作建议", "复核意见"])
@@ -54,6 +54,23 @@ def marker_csv(report, decisions):
                     )
                 ]
             )
+    for x in extras:
+        rid = x["rule_id"]
+        table.writerow(
+            [
+                protect_csv(value)
+                for value in (
+                    stamp(x["time"]),
+                    stamp(x["time"] + 1 / 24),
+                    report["rules"][rid]["label"],
+                    "人工指定补查" + ("" if x["in_window"] else " · 窗口外，仅供定位"),
+                    "画面 F" + str(x["frame"]),
+                    " / ".join(line["text"] for line in x["lines"]),
+                    x["note"],
+                    decisions.get(rid, {}).get("note", ""),
+                )
+            ]
+        )
     return stream.getvalue().encode("utf-8-sig")
 
 
@@ -66,16 +83,19 @@ def srt_time(ms):
     return f"{ms // 3600000:02}:{ms // 60000 % 60:02}:{ms // 1000 % 60:02},{ms % 1000:03}"
 
 
-def edit_track(report, decisions):
+def edit_track(report, decisions, extras=()):
     """Sidecar review track. Cues never extend past the proxy or overlap each other."""
     duration = round(report["meta"]["duration"] * 1000)
     markers = []
+    rechecked = {x["rule_id"] for x in extras}
     for f in report["findings"]:
         d = decisions.get(f["rule_id"], {})
         if d.get("resolution") in {"confirmed", "waived"}:
             continue
-        if d.get("resolution") != "fix" and f["status"] not in {"uncertain", "manual", "conflict"}:
-            continue
+        if f["status"] not in {"uncertain", "manual", "conflict"}:
+            # A correction to a previously clear rule belongs at the reviewer's chosen frame.
+            if d.get("resolution") != "fix" or f["rule_id"] in rechecked:
+                continue
         r = report["rules"][f["rule_id"]]
         ev = next((report["evidence"][k] for k in f["evidence"] if k in report["evidence"]), None)
         default = max(0, duration - round(r.get("seconds", 0) * 1000)) if r.get("window") == "last" else 0
@@ -84,6 +104,18 @@ def edit_track(report, decisions):
         word = DECISIONS["fix"] if d.get("resolution") == "fix" else STATUS[f["status"]]
         line = f"[审片 · {word}] {r['label']} ｜ {d.get('note') or f['reason']}"
         markers.append((start, subtitle_text(line)))
+    for x in extras:
+        d = decisions.get(x["rule_id"], {})
+        if d.get("resolution") in {"confirmed", "waived"}:
+            continue
+        pos = max(0, min(round(x["time"] * 1000), duration - 1))
+        rule_label = report["rules"][x["rule_id"]]["label"]
+        word = "补查 · 窗口外" if not x["in_window"] else "补查"
+        note = x["note"]
+        if d.get("resolution") == "fix":
+            word += " · 要求修改"
+            note = d.get("note") or note
+        markers.append((pos, subtitle_text(f"[{word} F{x['frame']}] {rule_label} ｜ {note}")))
     if not markers:
         markers = [(0, "[审片] 暂无待处理修改标记，仍需核对最终审阅状态。")]
     groups = {}
@@ -97,7 +129,7 @@ def edit_track(report, decisions):
     return ("\n\n".join(cues) + "\n").encode("utf-8-sig")
 
 
-def html_report(name, cut, report, decisions):
+def html_report(name, cut, report, decisions, extras=()):
     """A self-contained printable index with relative evidence links. No scripts or remote imports."""
 
     def esc(s):
@@ -120,6 +152,23 @@ def html_report(name, cut, report, decisions):
             lines.append(
                 f"<li>{picture}<div><time>{stamp(ev['start'])}</time> · {esc(ev['method'])}{context}"
                 f"<p>{esc(ev['text'])}</p></div></li>"
+            )
+        for x in extras:
+            if x["rule_id"] != f["rule_id"]:
+                continue
+            href = "supplements/" + esc(x["id"]) + ".jpg"
+            lines_read = " / ".join(esc(s["text"]) for s in x["lines"]) or "本帧未读到文字"
+            context = " · 窗口外，仅供定位" if not x["in_window"] else ""
+            previous = x.get("superseded")
+            history = (
+                f"<p>补查前的决定已重开 · {esc(previous['actor'])} · {esc(previous['note'])}</p>"
+                if previous
+                else ""
+            )
+            lines.append(
+                f'<li><a href="{href}"><img src="{href}" alt="补查截图"></a><div><time>{stamp(x["time"])}</time>'
+                f" · F{x['frame']} · 人工指定补查{context}<p>{esc(x['actor'])} · {esc(x['note'])}</p>"
+                f"<p>OCR · {lines_read}</p>{history}</div></li>"
             )
         notes = (
             '<p class="human">尚未复核</p>'
@@ -159,13 +208,13 @@ footer{font:12px/1.8 monospace;border-top:1px solid #dde3dc;padding-top:16px}
 <h1>{title}</h1><p>{esc(cut["filename"])}　·　{meta["width"]} × {meta["height"]}　·　{meta["duration"]} 秒</p>
 <p>{CLOSE[cut["status"]]}　·　{who}　{esc(cut.get("review_note", ""))}</p></header>
 <div class="meta">共 {len(report["findings"])} 条要求　·　初检需关注 {n_flags} 项　·　已填复核 {len(decisions)} 项
-<p>抽样 {len(c["used"])} 帧。最大取证间隔 {c["largest_gap"]} 秒。识别结果需要人工复核，点击小图可查看证据帧。</p>
+<p>初检抽样 {len(c["used"])} 帧，人工指定补查 {len(extras)} 次。初检最大取证间隔 {c["largest_gap"]} 秒。识别结果需要人工复核，点击小图可查看证据帧。</p>
 <p>{esc("　".join(report["warnings"]))}</p></div>
 {"".join(blocks)}<footer>源文件 SHA-256　{esc(cut["sha256"])}<br>证据指纹　{esc(report["evidence_digest"])}</footer></main></body></html>"""
     )
 
 
-def bundle(name, cut, report, decisions, folder: Path):
+def bundle(name, cut, report, decisions, folder: Path, extras=(), images=None):
     archive = io.BytesIO()
     manifest = {}
     with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=2) as z:
@@ -176,10 +225,23 @@ def bundle(name, cut, report, decisions, folder: Path):
             manifest[path] = hashlib.sha256(data).hexdigest()
             z.writestr(path, data)
 
-        put("index.html", html_report(name, cut, report, decisions))
-        put("review.json", dump({"project": name, "version": cut, "report": report, "decisions": decisions}))
-        put("markers.csv", marker_csv(report, decisions))
-        put("review-markers.srt", edit_track(report, decisions))
+        put("index.html", html_report(name, cut, report, decisions, extras))
+        put(
+            "review.json",
+            dump(
+                {
+                    "project": name,
+                    "version": cut,
+                    "report": report,
+                    "decisions": decisions,
+                    "supplements": extras,
+                }
+            ),
+        )
+        put("markers.csv", marker_csv(report, decisions, extras))
+        put("review-markers.srt", edit_track(report, decisions, extras))
+        for x in extras:
+            put("supplements/" + x["id"] + ".jpg", images[x["id"]])
         frames = {
             report["evidence"][k]["frame"]
             for f in report["findings"]

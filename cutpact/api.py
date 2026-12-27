@@ -8,6 +8,7 @@ import shutil
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response, UploadFile
 from fastapi.responses import FileResponse
 
+from . import supplements
 from .auth import Actor, judge, owner, require, writer
 from .brief import compile_brief
 from .db import (
@@ -25,7 +26,7 @@ from .db import (
 )
 from .media import MediaError, probe
 from .reports import bundle, edit_track, marker_csv
-from .schema import Brief, Close, Contract, Decision
+from .schema import Brief, Close, Contract, Decision, FrameRequest
 from .worker import folder_for, raw_path
 
 router = APIRouter()
@@ -88,6 +89,7 @@ def remove_project(pid: str, request: Request, actor: Actor = Depends(owner)):
             raise HTTPException(409, "请先取消正在处理的任务，再删除项目。")
         db.execute("UPDATE projects SET removed=1,name='',contract='{}' WHERE id=?", (pid,))
         db.execute("DELETE FROM decisions WHERE vid IN (SELECT id FROM versions WHERE pid=?)", (pid,))
+        db.execute("DELETE FROM supplements WHERE vid IN (SELECT id FROM versions WHERE pid=?)", (pid,))
         db.execute("UPDATE versions SET filename='',report=NULL,review_note='',error='' WHERE pid=?", (pid,))
         audit(db, actor.ws, actor.username, "project.deleted", pid, {"count": len(items)})
     for item in items:
@@ -205,6 +207,7 @@ def version(vid: str, request: Request, actor: Actor = Depends(require)):
             **public_cut(item),
             "report": json.loads(item["report"]) if item["report"] else None,
             "decisions": decisions(db, vid),
+            "supplements": supplements.records(db, vid),
         }
 
 
@@ -253,6 +256,21 @@ def file_response(vid: str, name: str, request: Request, actor: Actor = Depends(
     return FileResponse(path, media_type="video/mp4" if name.endswith(".mp4") else "image/jpeg")
 
 
+@router.post("/versions/{vid}/supplements", status_code=201)
+def read_one_frame(vid: str, data: FrameRequest, request: Request, actor: Actor = Depends(judge)):
+    return supplements.supplement(request.app.state.cfg, actor, vid, data)
+
+
+@router.get("/versions/{vid}/supplements/{sid}/image")
+def supplementary_image(vid: str, sid: str, request: Request, actor: Actor = Depends(require)):
+    with connect(request.app.state.cfg) as db:
+        get_cut(db, actor.ws, vid)
+        image = db.execute("SELECT jpeg FROM supplements WHERE vid=? AND id=?", (vid, sid)).fetchone()
+        if not image:
+            raise HTTPException(404, "找不到补查证据。")
+    return Response(image[0], media_type="image/jpeg")
+
+
 @router.post("/versions/{vid}/decisions/{rid}")
 def decide(vid: str, rid: str, data: Decision, request: Request, actor: Actor = Depends(judge)):
     cfg = request.app.state.cfg
@@ -263,7 +281,8 @@ def decide(vid: str, rid: str, data: Decision, request: Request, actor: Actor = 
         if rid not in report["rules"]:
             raise HTTPException(404, "不存在这项要求。")
         state = next(f["status"] for f in report["findings"] if f["rule_id"] == rid)
-        if data.resolution in ("waived", "fix") or state in {"manual", "uncertain", "conflict"}:
+        has_extra = db.execute("SELECT 1 FROM supplements WHERE vid=? AND rule_id=?", (vid, rid)).fetchone()
+        if has_extra or data.resolution in ("waived", "fix") or state in {"manual", "uncertain", "conflict"}:
             if data.resolution != "reset" and len(data.note) < 2:
                 raise HTTPException(422, "请留下可复核的理由。")
         if cfg.four_eyes and item["author"] == actor.username and data.resolution in {"confirmed", "waived"}:
@@ -300,11 +319,12 @@ def close(vid: str, data: Close, request: Request, actor: Actor = Depends(judge)
         if data.result == "approved":
             if cfg.four_eyes and item["author"] == actor.username:
                 raise HTTPException(403, "已开启双人复核，需由另一位审核人批准。")
+            extra_rules = {row[0] for row in db.execute("SELECT rule_id FROM supplements WHERE vid=?", (vid,))}
             missing = [
                 k
                 for k, r in report["rules"].items()
                 if (
-                    r["severity"] == "blocking"
+                    (r["severity"] == "blocking" or k in extra_rules)
                     and resolved.get(k, {}).get("resolution") not in ("confirmed", "waived")
                 )
                 or resolved.get(k, {}).get("resolution") == "fix"
@@ -344,15 +364,23 @@ def export(vid: str, fmt: str, request: Request, actor: Actor = Depends(require)
         name = get_project(db, actor.ws, item["pid"])["name"]
         report = json.loads(item["report"])
         votes = decisions(db, vid)
+        extra = supplements.records(db, vid)
+        images = supplements.photos(db, vid) if fmt == "zip" else {}
     if fmt == "zip":
-        body = bundle(name, public_cut(item), report, votes, folder_for(cfg, item))
+        body = bundle(name, public_cut(item), report, votes, folder_for(cfg, item), extra, images)
     elif fmt == "srt":
-        body = edit_track(report, votes)
+        body = edit_track(report, votes, extra)
     elif fmt == "csv":
-        body = marker_csv(report, votes)
+        body = marker_csv(report, votes, extra)
     else:
         body = dump(
-            {"project": name, "version": public_cut(item), "report": report, "decisions": votes}
+            {
+                "project": name,
+                "version": public_cut(item),
+                "report": report,
+                "decisions": votes,
+                "supplements": extra,
+            }
         ).encode()
     with connect(cfg, True) as db:
         audit(db, actor.ws, actor.username, "export." + fmt, vid)

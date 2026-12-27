@@ -21,6 +21,8 @@ import { Player } from './Player'
 import { Checklist, Comparison, Process, SearchEvidence } from './Inspect'
 import { CloseDialog, Closed, DecisionDialog, ExportDialog } from './Decisions'
 import { Modal } from './ui'
+import { Reinspect, sampleLines, inWindow, frameEligible } from './Reinspect'
+import type { FrameDraft } from './Reinspect'
 
 type ReviewProps = {
   user: User | null
@@ -54,11 +56,12 @@ export function Review({
   const [jump, locate] = useState<Jump>({ eid: first, time: first ? r.evidence[first].start : 0 })
   const [tab, setTab] = useState<'list' | 'diff' | 'process'>('list')
   const [filter, setFilter] = useState<'all' | 'risk' | 'pending'>('all')
-  const [modal, setModal] = useState<'' | 'search' | 'export' | 'vote' | 'close' | 'versions'>('')
+  const [modal, setModal] = useState<'' | 'search' | 'export' | 'vote' | 'close' | 'versions' | 'frame'>('')
   const [target, setTarget] = useState<Finding>(top)
   const [anchor, setAnchor] = useState<number | undefined>()
   const [previous, setPrevious] = useState<Reviewed | undefined>()
   const [reopen, setReopen] = useState(0)
+  const [frame, setFrame] = useState(0)
   const editable = demo || user?.role === 'owner' || user?.role === 'reviewer'
   const writer = !demo && (user?.role === 'owner' || user?.role === 'editor')
   const blocked = !!(!demo && fourEyes && cut.author === user?.username)
@@ -66,7 +69,9 @@ export function Review({
   const versions = project.versions.slice().sort((a, b) => a.n - b.n)
   const current = versions.findIndex((v) => v.id === cut.id)
   const done = Object.keys(cut.decisions).length
-  const risks = r.findings.filter(risk).length
+  const risks = r.findings.filter(
+    (f) => risk(f) || (!cut.decisions[f.rule_id] && cut.supplements?.some((x) => x.rule_id === f.rule_id)),
+  ).length
   const pending = r.findings.length - done
   useEffect(() => {
     const ref = demo
@@ -123,6 +128,37 @@ export function Review({
       const next = r.findings.find((f) => f.rule_id !== target.rule_id && !cut.decisions[f.rule_id])
       if (next) pick(next.rule_id)
     }
+  }
+  async function supplement(data: FrameDraft) {
+    if (demo) {
+      const lines = await sampleLines(cut.id, data.frame)
+      const group = cut.supplements || []
+      const old = cut.decisions[data.rule_id]
+      const superseded = old && old.resolution !== 'fix' ? old : null
+      const decisions = { ...cut.decisions }
+      if (superseded) delete decisions[data.rule_id]
+      const extra = {
+        id: 'simulation-' + cut.id + '-' + (group.length + 1),
+        vid: cut.id,
+        rule_id: data.rule_id,
+        frame: data.frame,
+        actor: '访客模拟',
+        at: Math.floor(Date.now() / 1000),
+        time: Math.round((data.frame / 24) * 1000) / 1000,
+        lines,
+        was_sampled: r.coverage.used.some((t) => Math.round(t * 24) === data.frame),
+        note: data.note,
+        in_window: inWindow(r.rules[data.rule_id], r.meta.duration, data.frame),
+        superseded,
+      }
+      update({ ...cut, decisions, revision: cut.revision + 1, supplements: [...group, extra] })
+    } else {
+      await call('/versions/' + cut.id + '/supplements', data)
+      await refresh()
+    }
+    pick(data.rule_id, true)
+    locate({ time: (data.frame + 0.18) / 24 })
+    notify(demo ? '已加入模拟补查，初检结果保持不变' : '补查已附到要求，请核对新增证据')
   }
   async function close(result: Verdict, note: string) {
     if (demo)
@@ -208,7 +244,20 @@ export function Review({
         </div>
       </header>
       <div className="reviewGrid">
-        <Player cut={cut} jump={jump} onPick={(key) => pick(key, true)} onFocus={showSearch} />
+        <Player
+          cut={cut}
+          jump={jump}
+          onPick={(key) => pick(key, true)}
+          onFocus={showSearch}
+          onInspect={
+            editable && !approved && Object.values(r.rules).some(frameEligible)
+              ? (n) => {
+                  setFrame(n)
+                  setModal('frame')
+                }
+              : undefined
+          }
+        />
         <section className="inspector">
           <div className="tabs" role="group" aria-label="审阅视图">
             {(
@@ -255,7 +304,15 @@ export function Review({
             <Closed
               cut={cut}
               reset={() =>
-                update({ ...cut, decisions: {}, revision: 0, status: 'open', reviewer: '', review_note: '' })
+                update({
+                  ...cut,
+                  decisions: {},
+                  supplements: [],
+                  revision: 0,
+                  status: 'open',
+                  reviewer: '',
+                  review_note: '',
+                })
               }
             />
           ) : (
@@ -303,6 +360,9 @@ export function Review({
         )}
       </div>
       {modal === 'search' && <SearchEvidence cut={cut} at={anchor} locate={locate} onClose={onClose} />}
+      {modal === 'frame' && (
+        <Reinspect cut={cut} initial={frame} selected={selected} save={supplement} close={onClose} />
+      )}
       {modal === 'vote' && (
         <DecisionDialog cut={cut} f={target} onClose={onClose} save={vote} blocked={blocked} />
       )}

@@ -59,7 +59,7 @@ def initialize(cfg: Settings):
         db.commit()
         db.execute("PRAGMA journal_mode=WAL")
         version = db.execute("PRAGMA user_version").fetchone()[0]
-        if version > 1:
+        if version > 2:
             raise RuntimeError("This data directory requires a newer CutPact release.")
         db.executescript(Path(__file__).with_name("schema.sql").read_text("utf-8"))
 
