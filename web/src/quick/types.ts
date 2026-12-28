@@ -9,8 +9,11 @@ export type Cue = {
   source: 'voice' | 'captions'
 }
 export type Frame = Reading & { time: number; thumb: string; reason: string }
+export type Embedded = Record<string, ArrayBuffer>
 export type EngineJob =
-  { type: 'init'; url: string } | { type: 'read'; image: ImageData } | { type: 'speech'; pcm: Float32Array }
+  | { type: 'init'; url: string; embedded?: Embedded }
+  | { type: 'read'; image: ImageData }
+  | { type: 'speech'; pcm: Float32Array; embedded?: Embedded }
 export type EngineResult =
   | { type: 'ready' }
   | { type: 'progress'; loaded: number; total: number }

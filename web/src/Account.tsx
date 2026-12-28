@@ -129,7 +129,11 @@ export function Install({ close }: { close: () => void }) {
       <div className="summaryBox">
         <Laptop size={23} />
         <h3>视频留在你的工作区</h3>
-        <p>这是静态交互样片，无法上传素材。自托管版本提供完整分析、团队协作与离线报告。</p>
+        <p>
+          {import.meta.env.MODE === 'showcase'
+            ? '想检查自己的短片，可以返回本机快检。团队工作台另提供项目归档、角色权限和双人复核。'
+            : '交互样片只含虚构素材。团队工作台支持真实项目、角色权限、双人复核与离线报告。'}
+        </p>
       </div>
       <div className="rows">
         <a className="rowText" href={repo + '/releases/latest'} target="_blank" rel="noreferrer">

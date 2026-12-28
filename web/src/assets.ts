@@ -3,7 +3,7 @@ const objects = new Map<string, string>()
 export const offlineDemo = import.meta.env.MODE === 'offline'
 
 export function demoAsset(path: string): string {
-  if (!offlineDemo) return path
+  if (!offlineDemo && import.meta.env.MODE !== 'portable') return path
   const old = objects.get(path)
   if (old) return old
   const entry = document.getElementById('sample:' + path)

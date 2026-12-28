@@ -1,0 +1,830 @@
+@media (max-width: 1150px) {
+  .qc {
+    --wrap: 92vw;
+  }
+  .qc-nav nav {
+    gap: 20px;
+    margin-left: 20px;
+  }
+  .qc-intro h1 {
+    font-size: 4.15vw;
+  }
+  .qc-sub {
+    font-size: 16px;
+  }
+  .qc-lead {
+    gap: 3%;
+  }
+  .qc-studio {
+    aspect-ratio: 1.06;
+  }
+  .qc-monitor {
+    left: 7%;
+  }
+  .qc-card {
+    right: 5.2%;
+    width: 46%;
+  }
+  .qc-studio-id,
+  .qc-edge-mark {
+    right: 5.2%;
+  }
+  .qc-task {
+    width: var(--wrap);
+  }
+  .qc-setup,
+  .qc-work {
+    gap: 18px;
+  }
+  .qc-setting {
+    padding: 23px;
+  }
+  .qc-body {
+    padding: 0 16px 17px;
+  }
+  .qc-check-top {
+    padding-inline: 16px;
+  }
+  .qc-proofs button {
+    gap: 9px;
+  }
+  .qc-switch {
+    gap: 10px;
+  }
+  .qc-briefline {
+    gap: 32px;
+  }
+}
+@media (max-width: 970px) {
+  .qc-nav-right {
+    gap: 14px;
+  }
+  .qc-nav > div {
+    gap: 12px;
+  }
+  .qc-nav nav {
+    font-size: 13px;
+    gap: 18px;
+    margin-left: 14px;
+  }
+  .qc-nav nav a:last-child,
+  .qc-nav-right .quiet span,
+  .qc-trust {
+    display: none;
+  }
+  .qc-lead {
+    padding-top: 36px;
+  }
+  .qc-drop .btn {
+    height: 49px;
+    font-size: 15px;
+    padding: 0 16px;
+    gap: 7px;
+  }
+  .qc-drop p {
+    font-size: 11.5px;
+  }
+  .qc-intro h1 {
+    margin: 20px 0 15px;
+    letter-spacing: -1.5px;
+  }
+  .qc-sub {
+    font-size: 15px;
+  }
+  .qc-card {
+    padding-inline: 3.8%;
+    font-size: 12.5px;
+  }
+  .qc-card-top {
+    gap: 4px;
+    padding-bottom: 10px;
+  }
+  .qc-card-top time {
+    font-size: 10.5px;
+  }
+  .qc-wave {
+    height: 26px;
+  }
+  .qc-price strong {
+    font-size: 24px;
+  }
+  .qc-dropdown {
+    max-width: 100%;
+  }
+  .qc-card button {
+    height: 32px;
+  }
+  .qc-briefline {
+    gap: 23px;
+  }
+  .qc-briefline > div {
+    gap: 9px;
+  }
+  .qc-briefline h2 {
+    font-size: 16px;
+  }
+  .qc-briefline p {
+    font-size: 13px;
+  }
+  .qc-setting {
+    padding: 21px 20px;
+  }
+  .qc-transport {
+    gap: 10px;
+    padding-inline: 13px;
+  }
+  .qc-transport .quiet {
+    font-size: 12px;
+  }
+}
+@media (max-width: 889px) {
+  .qc {
+    --wrap: min(92vw, 710px);
+  }
+  .qc .brand img {
+    width: 31px;
+    height: 31px;
+  }
+  .qc .brand strong,
+  .qc .brand b {
+    font-size: 19px;
+  }
+  .qc-nav > div {
+    height: 67px;
+  }
+  .qc-nav nav span:after {
+    bottom: -23px;
+  }
+  .qc-nav nav {
+    margin: 0 auto;
+    gap: 14px;
+  }
+  .qc-nav nav a:nth-child(3) {
+    display: none;
+  }
+  .qc-nav-right {
+    margin: 0;
+  }
+  .qc-nav-right .btn {
+    font-size: 12px;
+    height: 33px;
+    padding: 0 11px;
+  }
+  .qc-lead {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 40px 0;
+  }
+  .qc-intro {
+    padding: 0;
+  }
+  .qc-intro h1 {
+    font-size: clamp(38px, 6.5vw, 50px);
+  }
+  .qc-intro h1 br {
+    display: none;
+  }
+  .qc-sub {
+    width: 100%;
+    max-width: 560px;
+    font-size: 16px;
+  }
+  .qc-drop {
+    margin: 22px 0 14px;
+  }
+  .qc-example {
+    width: 100%;
+  }
+  .qc-studio {
+    aspect-ratio: 1.44;
+    border-radius: 20px;
+  }
+  .qc-monitor {
+    left: 14%;
+    height: 87%;
+  }
+  .qc-card {
+    right: 12%;
+    width: 41%;
+    padding: 3.5%;
+    font-size: 15px;
+  }
+  .qc-price strong {
+    font-size: 30px;
+  }
+  .qc-wave {
+    margin-top: 7px;
+    height: 32px;
+  }
+  .qc-card-top {
+    gap: 6px;
+  }
+  .qc-card-top time {
+    font-size: 12px;
+  }
+  .qc-card button {
+    height: 40px;
+  }
+  .qc-briefline {
+    gap: 21px;
+  }
+  .qc-faq {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 50px 0;
+  }
+  .qc-setup,
+  .qc-work {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .qc-file-panel,
+  .qc-setting,
+  .qc-player {
+    border-radius: 15px;
+  }
+  .qc-media {
+    height: clamp(220px, 38vh, 420px);
+  }
+  .qc-info {
+    padding: 14px 17px;
+  }
+  .qc-meta strong {
+    font-size: 14px;
+  }
+  .qc-heading {
+    margin: 11px 0 19px;
+  }
+  .qc-heading h1 {
+    font-size: 27px;
+  }
+  .qc-heading p {
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .qc-heading .qc-label {
+    display: none;
+  }
+  .qc-steps {
+    gap: 9px;
+  }
+  .qc-steps span {
+    font-size: 12px;
+  }
+  .qc-steps span > svg {
+    margin-left: 3px;
+  }
+  .qc-steps b {
+    font-size: 11px;
+    width: 19px;
+    height: 19px;
+  }
+  .qc-task {
+    padding-top: 18px;
+    margin-bottom: 35px;
+  }
+  .qc-setting {
+    padding: 22px;
+  }
+  .qc-player {
+    position: static;
+  }
+  .qc-surface {
+    height: clamp(250px, 45vh, 470px);
+  }
+  .qc-work {
+    gap: 21px;
+  }
+  .qc-follow {
+    flex-wrap: wrap;
+    gap: 13px;
+  }
+  .qc-body {
+    padding-left: 55px;
+  }
+  .qc-result .qc-heading {
+    align-items: flex-start;
+  }
+  .qc-result .qc-heading .qc-buttons {
+    gap: 6px;
+  }
+  .qc-result .qc-heading .btn {
+    padding: 0 10px;
+  }
+  .qc .qc-banner {
+    margin-top: 14px;
+  }
+}
+@media (max-width: 625px) {
+  .qc {
+    --wrap: calc(100% - 36px);
+  }
+  .qc-nav > div {
+    height: 62px;
+  }
+  .qc-nav nav {
+    display: none;
+  }
+  .qc-nav-right .btn {
+    padding: 0 9px;
+  }
+  .qc-nav-right .quiet {
+    height: 37px;
+    width: 31px;
+  }
+  .qc-nav-right .quiet svg {
+    width: 19px;
+    height: 19px;
+  }
+  .qc-nav-right {
+    gap: 8px;
+  }
+  .qc .brand {
+    gap: 7px;
+  }
+  .qc .brand b {
+    font-size: 18px;
+    display: block;
+  }
+  .qc .brand img {
+    width: 30px;
+    height: 30px;
+  }
+  .qc .brand strong {
+    font-size: 18px;
+  }
+  .qc-lead {
+    padding: 32px 0 29px;
+    gap: 25px;
+  }
+  .qc-intro h1 {
+    font-size: clamp(31px, 8.7vw, 43px);
+    line-height: 1.28;
+    margin: 16px 0 11px;
+    letter-spacing: -1.5px;
+  }
+  .qc-intro h1 br {
+    display: block;
+  }
+  .qc-tag {
+    font-size: 12px;
+  }
+  .qc-sub {
+    font-size: 15px;
+    line-height: 1.75;
+  }
+  .qc-drop {
+    width: 100%;
+    margin: 20px 0 8px;
+  }
+  .qc-buttons {
+    gap: 8px;
+  }
+  .qc-drop .btn {
+    height: 49px;
+    font-size: 14px;
+    white-space: nowrap;
+    border-radius: 10px;
+    flex: 1;
+    min-width: 0;
+    padding-inline: 6px;
+  }
+  .qc-drop .btn.primary {
+    flex: 1.19;
+  }
+  .qc-drop .btn svg {
+    width: 16px;
+    height: 16px;
+  }
+  .qc-drop p {
+    font-size: 11.5px;
+    margin-top: 10px;
+  }
+  .qc-drop .qc-motion {
+    display: none;
+  }
+  .qc-privacy {
+    font-size: 12px;
+  }
+  .qc-studio {
+    aspect-ratio: 1.105;
+    border-radius: 17px;
+  }
+  .qc-card {
+    width: 46%;
+    right: 5%;
+    font-size: 12px;
+    padding: 3.5% 3.8%;
+    border-radius: 12px;
+  }
+  .qc-monitor {
+    left: 8%;
+    top: 6%;
+    border-radius: 10px;
+  }
+  .qc-card-top {
+    gap: 4px;
+    font-size: 11px;
+    padding-bottom: 7px;
+    margin-bottom: 6px;
+  }
+  .qc-card-top time {
+    font-size: 10px;
+  }
+  .qc-card-top i {
+    width: 5px;
+    height: 5px;
+  }
+  .qc-price strong {
+    font-size: 23px;
+    line-height: 1.4;
+  }
+  .qc-price span {
+    gap: 5px;
+    font-size: 12px;
+  }
+  .qc-card button {
+    min-height: 33px;
+    height: auto;
+    font-size: 12px;
+  }
+  .qc-wave {
+    height: 25px;
+    margin: 5px 0 7px;
+    gap: 1px;
+  }
+  .qc-wave i {
+    max-width: 2px;
+  }
+  .qc-annotation {
+    margin: 5px 0 8px;
+  }
+  .qc-annotation strong {
+    font-size: 16px;
+  }
+  .qc-studio-id {
+    font-size: 10px;
+    gap: 3px;
+    bottom: 4%;
+  }
+  .qc-edge-mark {
+    font-size: 16px;
+    top: 4%;
+  }
+  .qc-slides {
+    gap: 5px;
+    margin-top: 11px;
+  }
+  .qc-slides button {
+    font-size: 13px;
+    padding: 9px 13px;
+  }
+  .qc-briefline {
+    grid-template-columns: 1fr;
+    gap: 23px;
+    padding: 28px 0;
+  }
+  .qc-briefline > div {
+    gap: 14px;
+  }
+  .qc-briefline p {
+    margin-top: 2px;
+    font-size: 14px;
+  }
+  .qc-faq {
+    padding: 32px 0 50px;
+    gap: 28px;
+  }
+  .qc-faq h2 {
+    font-size: 20px;
+  }
+  .qc-faq > div:first-child a {
+    margin-top: 8px;
+  }
+  .qc-faq summary {
+    font-size: 15px;
+  }
+  .qc-faq details p {
+    padding-right: 6px;
+    font-size: 14px;
+  }
+  .qc-foot > div {
+    display: grid;
+    gap: 13px;
+    font-size: 12px;
+  }
+  .qc-foot > div > div {
+    gap: 17px;
+  }
+  .qc-steps {
+    margin-left: auto;
+    margin-right: 0;
+    gap: 5px;
+  }
+  .qc-steps b {
+    display: none;
+  }
+  .qc-steps span {
+    display: none;
+  }
+  .qc-steps span.active:not(:has(+ .active)) {
+    display: flex;
+  }
+  .qc-steps .active > svg {
+    display: none;
+  }
+  .qc-heading h1 {
+    font-size: 25px;
+  }
+  .qc-grid {
+    gap: 10px;
+  }
+  .qc-setting {
+    padding: 18px 16px;
+  }
+  .qc-field input {
+    padding-inline: 9px;
+    font-size: 14px;
+  }
+  .qc-amount input {
+    padding-right: 28px;
+  }
+  .qc-fields legend {
+    font-size: 17px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .qc-fields legend span {
+    font-size: 11px;
+  }
+  .qc-field {
+    font-size: 12px;
+  }
+  .qc-cover-note,
+  .qc-subtitle small,
+  .qc-busy > p,
+  .qc-heading p {
+    font-size: 12.5px;
+  }
+  .qc-optional {
+    padding-top: 17px;
+  }
+  .qc-info {
+    padding: 12px;
+    gap: 10px;
+  }
+  .qc-meta {
+    gap: 7px;
+  }
+  .qc-meta > svg {
+    display: none;
+  }
+  .qc-meta p {
+    font-size: 11px;
+    line-height: 1.75;
+  }
+  .qc-busy {
+    padding: 30px 0 15px;
+  }
+  .qc-busy > section {
+    padding: 24px 19px 0;
+  }
+  .qc-busy .qc-info {
+    gap: 7px;
+  }
+  .qc-busy .qc-info .btn {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  .qc-progress-title h1 {
+    font-size: 19px;
+  }
+  .qc-progress-title > span {
+    font-size: 20px;
+  }
+  .qc-phase-labels {
+    gap: 4px;
+  }
+  .qc-phase-labels span {
+    font-size: 11px;
+  }
+  .qc-result .qc-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+  .qc-result .qc-heading .btn {
+    flex: 1;
+  }
+  .qc-result .qc-heading .qc-buttons {
+    gap: 9px;
+  }
+  .qc-changes,
+  .qc-warnings {
+    padding: 12px 13px;
+    font-size: 13px;
+  }
+  .qc-player-top {
+    padding: 11px 13px;
+  }
+  .qc-player-top time {
+    font-size: 12px;
+  }
+  .qc-transport {
+    padding: 11px 12px;
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+  .qc-transport .btn {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  .qc-transport .quiet {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .qc-transport .quiet svg {
+    width: 13px;
+  }
+  .qc-film {
+    padding-inline: 12px;
+  }
+  .qc-readings summary {
+    padding: 12px 13px;
+    font-size: 12px;
+  }
+  .qc-work {
+    gap: 17px;
+  }
+  .qc-row {
+    margin-bottom: 11px;
+    gap: 4px;
+  }
+  .qc-row button {
+    padding: 7px 10px;
+  }
+  .qc-check-top {
+    padding: 13px;
+    gap: 8px;
+  }
+  .qc-check-top strong {
+    font-size: 15px;
+  }
+  .qc-glyph {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+  }
+  .qc-body {
+    padding: 0 14px 14px;
+  }
+  .qc-proofs button {
+    padding: 10px 9px;
+    gap: 7px;
+  }
+  .qc-proofs button b {
+    font-size: 13px;
+  }
+  .qc-proofs button time {
+    font-size: 11px;
+  }
+  .qc-proofs button span {
+    gap: 3px;
+  }
+  .qc-mark > div span {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .qc-mark > div button {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  .qc-follow {
+    padding: 17px;
+    margin-top: 14px;
+  }
+  .qc-follow .qc-buttons {
+    flex: 1 1 100%;
+    gap: 7px;
+    min-width: 0;
+  }
+  .qc-follow .btn {
+    padding: 0 9px;
+    font-size: 12px;
+    flex: 1;
+  }
+  .qc-export label {
+    margin-left: 15px;
+  }
+  .qc-search-list button {
+    gap: 7px;
+    font-size: 13px;
+  }
+  .qc-search .qc-row button {
+    padding-inline: 8px;
+  }
+  .qc-export button {
+    padding: 12px;
+    gap: 10px;
+  }
+}
+@media (max-width: 370px) {
+  .qc {
+    --wrap: calc(100% - 26px);
+  }
+  .qc .brand b {
+    font-size: 17px;
+  }
+  .qc-nav > div {
+    gap: 7px;
+  }
+  .qc-nav-right .btn {
+    font-size: 11px;
+    gap: 4px;
+    padding: 0 7px;
+  }
+  .qc-intro h1 {
+    font-size: 8.7vw;
+  }
+  .qc-drop .btn {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .qc-card {
+    right: 4%;
+    width: 46%;
+  }
+  .qc-card-top {
+    gap: 3px;
+    font-size: 10.5px;
+  }
+  .qc-card-top time {
+    font-size: 9px;
+  }
+  .qc-card-top i {
+    display: none;
+  }
+  .qc-steps {
+    gap: 0;
+  }
+  .qc-transport {
+    gap: 6px;
+  }
+  .qc-transport .quiet,
+  .qc-transport .btn {
+    font-size: 11px;
+  }
+  .qc-transport .quiet svg {
+    display: none;
+  }
+  .qc-mark > div {
+    gap: 2px;
+  }
+  .qc-mark > div button {
+    padding-inline: 6px;
+    font-size: 11px;
+  }
+  .qc-row button,
+  .qc-search .qc-row button {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  .qc-proofs button > svg {
+    display: none;
+  }
+  .qc-proofs button time {
+    font-size: 10px;
+  }
+  .qc-follow .btn {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+  .qc .qc-switch {
+    gap: 7px;
+  }
+  .qc-start > p:not(.error) {
+    text-align: left;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qc *,
+  .qc *::before,
+  .qc *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (forced-colors: active) {
+  .qc-switch input[type='checkbox'] {
+    appearance: auto;
+    width: 20px;
+    height: 20px;
+  }
+  .qc-switch input:before {
+    display: none;
+  }
+  .qc button[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+  }
+}

@@ -2,7 +2,7 @@
 import * as ort from 'onnxruntime-web/wasm'
 import { transcribe } from './speech'
 import { VISION, SPEECH, CACHE } from './weights'
-import type { Box, EngineJob, EngineResult, Line, Reading } from './types'
+import type { Box, Embedded, EngineJob, EngineResult, Line, Reading } from './types'
 
 const scope = self as unknown as DedicatedWorkerGlobalScope
 const send = (r: EngineResult) => scope.postMessage(r)
@@ -15,8 +15,23 @@ const MAX_LINES = 22
 const rounding = (x: number) => Math.round(x * 10000) / 10000
 const failLoad = '无法加载本机识别引擎。请确认网络连接，再点重试。视频无需重新选择。'
 type Asset = (typeof VISION | typeof SPEECH)[number]
-async function download(root: string, inputs: readonly Asset[]) {
+async function download(root: string, inputs: readonly Asset[], embedded?: Embedded) {
   const total = inputs.reduce((s, item) => s + item[1], 0)
+  if (import.meta.env.MODE === 'portable') {
+    const files = []
+    let received = 0
+    for (const [file, size, expected] of inputs) {
+      const raw = embedded?.[file]
+      if (!raw || raw.byteLength !== size) throw Error('便携版内置模型不完整，请重新解压。')
+      const digest = await crypto.subtle.digest('SHA-256', raw)
+      if (Array.from(new Uint8Array(digest), (v) => v.toString(16).padStart(2, '0')).join('') !== expected)
+        throw Error('便携版模型校验失败，请核对文件来源。')
+      received += size
+      send({ type: 'progress', loaded: received, total })
+      files.push(new Uint8Array(raw))
+    }
+    return files
+  }
   const base = new URL(root)
   if (base.origin !== scope.location.origin || !base.pathname.endsWith('/engine/'))
     throw Error('Unexpected engine path')
@@ -57,8 +72,8 @@ async function download(root: string, inputs: readonly Asset[]) {
   for (const asset of inputs) results.push(await get(asset))
   return results
 }
-async function hear(pcm: Float32Array) {
-  const [weights, symbols] = await download(engineRoot, SPEECH)
+async function hear(pcm: Float32Array, embedded?: Embedded) {
+  const [weights, symbols] = await download(engineRoot, SPEECH, embedded)
   const model = await ort.InferenceSession.create(weights, {
     executionProviders: ['wasm'],
     graphOptimizationLevel: 'all',
@@ -71,9 +86,9 @@ async function hear(pcm: Float32Array) {
     await model.release()
   }
 }
-async function init(root: string) {
+async function init(root: string, embedded?: Embedded) {
   engineRoot = root
-  const [wasm, det, rec, chars] = await download(root, VISION)
+  const [wasm, det, rec, chars] = await download(root, VISION, embedded)
   alphabet = ['', ...new TextDecoder().decode(chars).split('\n'), ' ']
   if (alphabet.length !== 6625) throw Error('无法校验识别字表。')
   ort.env.wasm.numThreads = 1
@@ -249,9 +264,9 @@ scope.onmessage = async (event: MessageEvent<EngineJob>) => {
   try {
     const job = event.data
     if (job.type === 'init') {
-      await init(job.url)
+      await init(job.url, job.embedded)
       send({ type: 'ready' })
-    } else if (job.type === 'speech') send({ type: 'spoken', cues: await hear(job.pcm) })
+    } else if (job.type === 'speech') send({ type: 'spoken', cues: await hear(job.pcm, job.embedded) })
     else send({ type: 'read', reading: await run(job.image) })
   } catch (error) {
     const known = error instanceof Error && /[\u4e00-\u9fa5]/.test(error.message)

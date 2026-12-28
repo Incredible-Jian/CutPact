@@ -16,6 +16,7 @@ __pycache__/
 dist/
 showcase-dist/
 offline-dist/
+portable-dist/
 coverage/
 test-results/
 playwright-report/

@@ -244,11 +244,18 @@ function App() {
             {!user ? (
               <>
                 <GitHub />
-                <button className="btn installBtn" onClick={actions}>
-                  <Laptop size={16} />
-                  {publicOnly ? '本地使用' : boot.needs_setup ? '开始审片' : '登录'}
-                  <ArrowUpRight size={14} />
-                </button>
+                {import.meta.env.MODE === 'showcase' ? (
+                  <a className="btn installBtn primary" href="#check">
+                    <Laptop size={16} />
+                    检查我的视频
+                  </a>
+                ) : (
+                  <button className="btn installBtn" onClick={actions}>
+                    <Laptop size={16} />
+                    {publicOnly ? '本地使用' : boot.needs_setup ? '开始审片' : '登录'}
+                    <ArrowUpRight size={14} />
+                  </button>
+                )}
               </>
             ) : (
               <button className="btn accountBtn" onClick={() => popup('settings')}>
@@ -371,4 +378,37 @@ function App() {
     </>
   )
 }
-createRoot(document.getElementById('root')!).render(<App />)
+const root = createRoot(document.getElementById('root')!)
+if (import.meta.env.MODE === 'showcase') {
+  let request = 0
+  function show() {
+    const key = ++request
+    window.scrollTo(0, 0)
+    if (initial().has('demo') || initial().get('lab') === '1') {
+      root.render(<App key={key} />)
+      return
+    }
+    root.render(
+      <main className="content">
+        <Spin text="正在打开本机快检" />
+      </main>,
+    )
+    void import('./quick/Quick')
+      .then(({ Quick }) => {
+        if (request === key) root.render(<Quick />)
+      })
+      .catch(() => {
+        if (request === key)
+          root.render(
+            <main className="content">
+              <ErrorLine text="网页未加载完整，请检查网络后刷新。" />
+              <a className="btn" href="#demo=v1">
+                看三版样片
+              </a>
+            </main>,
+          )
+      })
+  }
+  window.addEventListener('hashchange', show)
+  show()
+} else root.render(<App />)

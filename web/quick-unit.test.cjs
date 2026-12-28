@@ -1,0 +1,236 @@
+const { test } = require('node:test')
+const assert = require('node:assert/strict')
+const esbuild = require('esbuild')
+const { outputFiles } = esbuild.buildSync({
+  stdin: {
+    contents: ['money', 'media', 'planner', 'verdict', 'report']
+      .map((n) => "export * from './src/quick/" + n + "'")
+      .join('\n'),
+    resolveDir: __dirname,
+  },
+  bundle: true,
+  format: 'cjs',
+  target: 'node22',
+  write: false,
+})
+const mod = { exports: {} }
+new Function('module', outputFiles[0].text)(mod)
+const q = mod.exports
+const line = (text, score = 0.96) => ({ box: [0.2, 0.15, 0.7, 0.24], text, score })
+const frame = (text, time = 1, score) => ({
+  time,
+  thumb: 'data:image/jpeg;base64,QQ==',
+  lines: [line(text, score)],
+  ms: 30,
+  limited: false,
+  reason: 'test',
+})
+const sample = (text, other = {}) => ({
+  poster: false,
+  frames: [frame(text)],
+  cues: [],
+  spec: { ...q.emptyBrief, price: '39', voice: false, forbidden: '' },
+  duration: 12,
+  sampleCount: 72,
+  warnings: [],
+  took: 1,
+  ...other,
+})
+const run = (r) => q.checkSession(r)
+test('normalize amounts to cents without binary floating point comparisons', () => {
+  for (const [input, expected] of [
+    ['39元', 3900],
+    ['六罐装到售价三十九元', 3900],
+    ['整箱一百二十九元', 12900],
+    ['十九点九元', 1990],
+    ['九块九', 990],
+    ['十二元五角', 1250],
+    ['十二元五分', 1205],
+    ['三十九元五角六分', 3956],
+    ['到手价￥９．９９', 999],
+    ['三十九元一开就很夏天', 3900],
+    ['¥0.01', 1],
+    ['￥1,299.50', 129950],
+    ['一百零一元', 10100],
+    ['两千三百四十五元', 234500],
+    ['零元', 0],
+    ['9.9元起', 990],
+  ]) {
+    const hits = q.amounts(input)
+    assert.equal(hits.length, 1, input)
+    assert.equal(hits[0].cents, expected, input)
+  }
+  assert.equal(q.yuan(' ０.１ '), 10)
+  assert.equal(q.printPrice(0), '0 元')
+  assert.equal(q.printPrice(10000), '100 元')
+  for (const s of ['-1', '03', '1.222', '1234567', '0x21', 'NaN', '1e2', '39元起', '9,900'])
+    assert.equal(q.yuan(s), null, s)
+})
+test('units, quantities, dates and malformed price fragments require caution', () => {
+  for (const s of [
+    '剩余39秒',
+    '每瓶330毫升',
+    '满300减20',
+    '倒计时三十九秒',
+    '买两瓶',
+    '29.999元',
+    '39万元',
+    '9.9折',
+    '39元旦',
+    '3D元素',
+    '一块蛋糕',
+    '只要3秒',
+    '三十六个月',
+    '今年2026',
+    '一百二元',
+  ])
+    assert.deepEqual(q.amounts(s), [], s)
+  for (const s of [
+    '满一百元减二十元',
+    '不是五十九元是三十九元',
+    '原价59元',
+    '今天不卖九十九元',
+    '无需再付十元运费',
+    '定金19元',
+    '十九点九元起',
+    '现在事实九点九元',
+    '这款布止三十九元',
+    '第2件九块九',
+    '每瓶59元',
+    '券前价79元',
+    '优惠后省20元',
+    '这包低至¥19',
+  ]) {
+    const hits = q.amounts(s)
+    assert.ok(hits.length > 0 && hits.every((h) => h.context), s)
+    assert.notEqual(run(sample(s))[0].state, 'attention', s)
+  }
+})
+test('brief validation and source separation', () => {
+  const v = { ...q.emptyBrief, forbidden: '最 低，最低，最 低；第一', outro: '全网最低' }
+  assert.equal(q.terms(v.forbidden).length, 2)
+  assert.ok(q.validate(v, false))
+  assert.equal(q.validate(v, true), '')
+  assert.ok(q.validate({ ...v, price: '¥1.555' }, true))
+  const b = sample('到手价 39 元', {
+    spec: q.demoBrief,
+    cues: [{ source: 'captions', start: 8, end: 11, text: '立即选购', score: null }],
+  })
+  const checks = run(b)
+  assert.equal(checks.find((c) => c.group === 'outro').state, 'review')
+  assert.equal(checks.find((c) => c.group === 'price').state, 'observed')
+  assert.equal(checks.find((c) => c.group === 'avoid').state, 'observed')
+})
+test('unobserved, weak, conditional and cross-channel amounts stay reviewable', () => {
+  assert.equal(run(sample('没有金额'))[0].state, 'review')
+  assert.equal(run(sample('39元', { frames: [frame('59元', 1, 0.52)] }))[0].state, 'review')
+  assert.equal(run(sample('59元', { frames: [frame('原价', 1), frame('59元', 1.01)] }))[0].state, 'review')
+  assert.equal(run(sample('59元', { frames: [frame('59元'), frame('39元', 4)] }))[0].state, 'review')
+  assert.equal(run(sample('59元'))[0].state, 'attention')
+  const voice = { source: 'voice', text: '三十九元', start: 0.8, end: 2, score: 0.85 }
+  const r = sample('59元', { cues: [voice] })
+  assert.equal(run(r)[0].title, '画面 59 元，口播 39 元')
+  r.spec.price = ''
+  assert.equal(run(r)[0].state, 'review')
+  r.frames = [frame('39元')]
+  r.cues = [{ ...voice, text: '五十九元' }]
+  r.spec.price = '39'
+  assert.equal(run(r)[0].state, 'review')
+})
+test('blank pictures and misplaced requirements cannot pass', () => {
+  const brief = { ...q.demoBrief, price: '' }
+  const r = sample('立即选购', { spec: brief })
+  assert.equal(run(r).find((c) => c.group === 'outro').state, 'review')
+  r.frames = [frame('青柚', 1), frame('立即选购', 11)]
+  assert.equal(run(r).find((c) => c.group === 'intro').state, 'observed')
+  assert.equal(run(r).find((c) => c.group === 'outro').state, 'observed')
+  r.frames = [{ ...frame(''), lines: [] }]
+  assert.ok(run(r).every((c) => c.state === 'review'))
+})
+test('version comparison keeps new omissions distinct and invalidates changed evidence', () => {
+  const a = run(
+    sample('59元', {
+      spec: q.demoBrief,
+      frames: [frame('青柚'), frame('59元', 5), frame('全网最低', 7), frame('立即选购', 10)],
+    }),
+  )
+  const b = run(
+    sample('39元', { spec: q.demoBrief, frames: [frame('青柚'), frame('39元', 5), frame('探索更多', 10)] }),
+  )
+  const diff = q.difference(a, b)
+  assert.deepEqual(
+    diff.fresh.map((x) => x.group),
+    ['outro'],
+  )
+  assert.deepEqual(
+    diff.cleared.map((x) => x.group),
+    ['price', 'avoid'],
+  )
+  const marks = { price: { decision: 'dismiss', note: '核过' } }
+  assert.deepEqual(q.retainMarks(marks, a, b), {})
+  assert.deepEqual(q.retainMarks(marks, a, a), marks)
+})
+test('parse real timing, reject partial or out-of-range subtitle imports', () => {
+  const s =
+    'WEBVTT\r\n\r\n00:00.010 --> 00:02.001 align:start\r\n<b>第一句</b>\r\n\r\n00:02.500 --> 00:03.300\r\n第二句'
+  assert.deepEqual(
+    q.captions(s, 4).map((c) => c.text),
+    ['第一句', '第二句'],
+  )
+  assert.equal(q.captions('1\n00:00:00,900 --> 00:00:01,800\n正文', 2)[0].end, 1.8)
+  for (const broken of [
+    '',
+    'WEBVTT',
+    '00:04.000 --> 00:03.000\n坏',
+    '00:00.500 --> 00:07.500\n越界',
+    '00:02.000 --> 00:03.000\n损坏\n00:01.000 --> 00:02.000\n间隔',
+    '1\n00:00:01,000 --> 00:00:02,000\n\uFFFD',
+  ])
+    assert.throws(() => q.captions(broken, 4))
+})
+test('two passes do not exceed the cap or duplicate frames, and select a local flash', () => {
+  for (const duration of [0.03, 0.1, 0.52, 1, 2, 8, 12, 60, 90]) {
+    for (const dense of [true, false]) {
+      const data = q
+        .slots(duration, dense)
+        .map((time, index) => ({ time, edges: new Uint8Array(256).fill(index === 6 ? 70 : 2) }))
+      const ranked = q.rank(data)
+      const cap = Math.min(ranked.length, q.budget(duration, dense))
+      const first = q.plan(ranked, Math.ceil(0.76 * cap), [])
+      const extra = q.revisit(ranked, cap, first, [], [], q.demoBrief, duration)
+      const picks = [...first, ...extra]
+      assert.equal(picks.length, cap)
+      assert.equal(new Set(picks.map((x) => x.index)).size, cap)
+      assert.ok(picks.every((x) => x.time >= 0 && x.time < duration))
+      if (data.length > 8) assert.ok(picks.some((x) => x.index === 6))
+    }
+  }
+})
+test('handoff never emits executable input, original filename, raw source, or overlapping SRT', () => {
+  const marker = '</script><img src=x onerror=alert(1)>'
+  const r = sample('59元', {
+    spec: { ...q.demoBrief, required: marker },
+    frames: [frame('59元' + marker), frame('全网最低', 1.25)],
+  })
+  const data = {
+    session: r,
+    version: 1,
+    checks: run(r),
+    change: [],
+    marks: { price: { decision: 'fix', note: marker + '\n00:00:01,000 --> 00:00:08,000' } },
+  }
+  const html = q.reportHTML(data, true)
+  assert.ok(
+    !html.includes(marker) && html.includes('&lt;/script&gt;') && html.includes('Content-Security-Policy'),
+  )
+  assert.ok(html.includes('data:image/jpeg'))
+  assert.ok(!q.reportHTML(data, false).includes('data:image/jpeg'))
+  const srt = q.srt(data)
+  assert.ok(!srt.includes('<') && !srt.includes('onerror=alert(1)>'))
+  assert.equal((srt.match(/-->/g) || []).length, srt.trim().split('\r\n\r\n').length)
+  assert.equal(q.srtTime(60.009), '00:01:00,009')
+  const raw = JSON.parse(q.recordJSON(data))
+  assert.ok(!('thumb' in raw.frames[0]))
+  assert.ok(!('file' in raw))
+  assert.equal(raw.marks.price.note, data.marks.price.note)
+})
