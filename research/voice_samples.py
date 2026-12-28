@@ -8,9 +8,6 @@ import json
 import subprocess
 from pathlib import Path
 
-import numpy as np
-import sherpa_onnx as so
-
 # Text, numeral spans in order, negation cue. The task measures transcription, not purchase intent.
 SENTENCES = [
     ("这款到手价三十九元。", ["三十九元"], ""),
@@ -51,6 +48,9 @@ def cases():
 
 
 def render(model: Path, dest: Path):
+    import numpy as np
+    import sherpa_onnx as so
+
     dest.mkdir(exist_ok=False, parents=True)
     kokoro = so.OfflineTtsKokoroModelConfig(
         model=str(model / "model.onnx"),

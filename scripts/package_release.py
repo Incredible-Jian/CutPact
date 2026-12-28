@@ -71,7 +71,8 @@ def build_studio(output: Path):
 
         with tarfile.open(fileobj=io.BytesIO(git("archive", "--format=tar", "HEAD"))) as tree:
             for entry in tree:
-                if entry.isdir():
+                if entry.isdir() or entry.name.startswith("web/engine-source/"):
+                    # Browser-only speech weights are distributed with the static edition.
                     continue
                 if not entry.isfile():
                     raise ValueError("Unexpected link in repository")

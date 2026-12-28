@@ -1,4 +1,8 @@
 * text=auto eol=lf
+*.bin binary
+*.wasm binary
+/web/engine-source/voice-zh.txt -text
+web/engine-notices/*.txt -whitespace
 *.png binary
 *.jpg binary
 *.mp4 binary

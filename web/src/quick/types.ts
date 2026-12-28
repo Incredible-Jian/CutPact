@@ -1,0 +1,44 @@
+export type Box = [number, number, number, number]
+export type Line = { text: string; score: number; box: Box }
+export type Reading = { lines: Line[]; limited: boolean; ms: number }
+export type Cue = {
+  text: string
+  start: number
+  end: number
+  score: number | null
+  source: 'voice' | 'captions'
+}
+export type Frame = Reading & { time: number; thumb: string; reason: string }
+export type EngineJob =
+  { type: 'init'; url: string } | { type: 'read'; image: ImageData } | { type: 'speech'; pcm: Float32Array }
+export type EngineResult =
+  | { type: 'ready' }
+  | { type: 'progress'; loaded: number; total: number }
+  | { type: 'read'; reading: Reading }
+  | { type: 'hearing'; value: number }
+  | { type: 'spoken'; cues: Cue[] }
+  | { type: 'error'; message: string }
+
+export type Clip = { file: File; url: string; width: number; height: number; duration: number; poster: boolean }
+export type Brief = {
+  price: string
+  required: string
+  forbidden: string
+  intro: string
+  outro: string
+  voice: boolean
+  thorough: boolean
+}
+export type Session = {
+  frames: Frame[]
+  cues: Cue[]
+  duration: number
+  poster: boolean
+  spec: Brief
+  sampleCount: number
+  warnings: string[]
+  took: number
+}
+export type Mark = { decision: 'fix' | 'dismiss' | 'pending'; note: string }
+export type Marks = Record<string, Mark>
+export type Phase = { label: string; detail: string; value: number }
