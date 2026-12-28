@@ -3,13 +3,17 @@ import { inspect, pixels, seek } from "../web/src/quick/media";
 import { checkSession, emptyBrief } from "../web/src/quick/verdict";
 import type { Session, Frame } from "../web/src/quick/types";
 
-async function run(task: "price" | "word", arm: "quick" | "uniform") {
+async function run(
+  task: "price" | "word",
+  arm: "quick" | "uniform" | "sequential",
+) {
   const data = await (await fetch("/sample")).blob();
   const controller = new AbortController();
   const signal = controller.signal;
   const spec = {
     ...emptyBrief,
     voice: false,
+    thorough: arm === "sequential",
     forbidden: task === "word" ? "下单返现" : "",
     price: task === "price" ? "49" : "",
   };
@@ -20,7 +24,7 @@ async function run(task: "price" | "word", arm: "quick" | "uniform") {
   );
   try {
     let result: Session;
-    if (arm === "quick")
+    if (arm !== "uniform")
       result = await analyze(clip, spec, [], signal, () => {});
     else
       result = await withEngine(
@@ -58,6 +62,8 @@ async function run(task: "price" | "word", arm: "quick" | "uniform") {
     );
     if (!row) throw Error("Target rule not evaluated");
     return {
+      mode: result.scanMode || "uniform",
+      candidates: result.sampleCount,
       times: result.frames.map((f) => f.time),
       proof: row.proof.map((c) => ({ at: c.at, text: c.text, score: c.score })),
       status: row.state,

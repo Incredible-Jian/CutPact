@@ -10,6 +10,9 @@ const esbuild = require("../web/node_modules/esbuild");
 const web = path.resolve(__dirname, "../web");
 const root = path.resolve(process.argv[2]);
 const dest = path.resolve(process.argv[3]);
+const methods = process.argv.includes("--sequential")
+  ? ["quick", "sequential"]
+  : ["uniform", "quick"];
 const rows = JSON.parse(fs.readFileSync(path.join(root, "index.json"), "utf8"));
 const sha = (b) => crypto.createHash("sha256").update(b).digest("hex");
 async function main() {
@@ -90,7 +93,8 @@ async function main() {
       completed.some(
         (x, i) =>
           JSON.stringify(x.case) !== JSON.stringify(rows[i]) ||
-          x.chromium !== browser.version(),
+          x.chromium !== browser.version() ||
+          methods.some((key) => !x[key]),
       )
     )
       throw Error("Cannot resume a different run");
@@ -105,14 +109,17 @@ async function main() {
       if (sha(data) !== test.sha256) throw Error("Source digest mismatch");
       files.set("/sample", data);
       const pair = { case: test, chromium: browser.version() };
-      for (const method of i % 2
-        ? ["quick", "uniform"]
-        : ["uniform", "quick"]) {
+      for (const method of i % 2 ? [...methods].reverse() : methods) {
         pair[method] = await page.evaluate(
           ([arm, task]) => window.run(task, arm),
           [method, test.task],
         );
         if (pair[method].times.length !== 10) throw Error("Budget exceeded");
+        if (
+          method === "sequential" &&
+          (pair[method].mode !== method || pair[method].candidates !== 192)
+        )
+          throw Error("Unexpected fallback on case " + i);
       }
       fs.appendFileSync(dest, JSON.stringify(pair) + "\n");
       if ((i + 1) % 6 === 0 || !i) console.log("completed", i + 1);

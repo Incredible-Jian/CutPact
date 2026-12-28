@@ -557,3 +557,115 @@
   gap: 12px;
   margin-top: 18px;
 }
+.qc-import {
+  margin-bottom: 17px;
+  border-bottom: 1px solid var(--qr);
+  padding-bottom: 14px;
+}
+.qc-import > .quiet {
+  color: #22593e;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 7px;
+}
+.qc-import .modal .qc-fields {
+  margin-top: 20px;
+}
+.qc-import .modal p:not(.hint) {
+  color: #44594e;
+  margin: 15px 0 0;
+  line-height: 1.75;
+}
+.qc-ticket-loaded {
+  margin-bottom: 16px;
+  background: #eef5e8;
+  border-radius: 9px;
+  padding: 10px 13px;
+  color: #274f39;
+  font-size: 13px;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+}
+.qc-ticket-loaded button {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.qc-brief-tools {
+  display: flex;
+  align-items: start;
+  flex-wrap: wrap;
+  gap: 9px 21px;
+  padding-bottom: 15px;
+  margin-bottom: 17px;
+  border-bottom: 1px solid var(--qr);
+}
+.qc-brief-tools .qc-import {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.qc-brief-tools > .quiet {
+  color: #215a3e;
+  font-weight: 650;
+  gap: 6px;
+}
+.qc-brief-tools > .quiet,
+.qc-import > .quiet {
+  min-height: 28px;
+}
+.qc-paste textarea {
+  min-height: 175px;
+  line-height: 1.8;
+}
+.qc-paste-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--qm);
+  margin: 12px 0 19px;
+}
+.qc-draft {
+  max-height: min(50vh, 390px);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.qc-draft label {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  border: 1px solid #dce7da;
+  border-radius: 9px;
+  padding: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.qc-draft input[type='checkbox'] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0;
+}
+.qc-draft b {
+  display: block;
+  color: #24613e;
+  margin-top: 3px;
+}
+.qc-draft label.manual {
+  border-color: #e8e0cd;
+  cursor: auto;
+}
+.qc-draft .manual b,
+.qc-draft .manual svg {
+  color: #835616;
+}
+.qc-paste > p {
+  font-size: 13px;
+  line-height: 1.7;
+  margin-top: 11px;
+  color: #71541c;
+}

@@ -42,6 +42,11 @@ export default defineConfig(({ mode }) => ({
     sourcemap: false,
     assetsInlineLimit: 2048,
     rollupOptions:
-      mode === 'portable' ? { input: fileURLToPath(new URL('./portable.html', import.meta.url)) } : {},
+      mode === 'portable'
+        ? {
+            input: fileURLToPath(new URL('./portable.html', import.meta.url)),
+            output: { inlineDynamicImports: true },
+          }
+        : {},
   },
 }))

@@ -28,7 +28,7 @@ import type { Check, Citation, Origin } from './verdict'
 import type { Clip, Frame as Photo, Mark, Marks, Session } from './types'
 import { Export } from './Export'
 
-export type Prior = { checks: Check[]; version: number; hadCaptions: boolean; hadVoice: boolean }
+import type { Prior } from './ticket'
 const glyph = { screen: ImageIcon, voice: AudioLines, captions: Subtitles }
 function CitationIcon({ kind }: { kind: Origin }) {
   const Icon = glyph[kind]
@@ -64,6 +64,11 @@ function changeNotes(previous: Prior | undefined, checks: Check[], session: Sess
     previous.hadVoice !== session.cues.some((c) => c.source === 'voice')
   )
     lines.push('两版实际读到的口播或字幕范围不同，不能直接判断已经改好。')
+  const follow = (previous.manual || [])
+    .map((id) => previous.checks.find((row) => row.id === id)?.title)
+    .filter(Boolean)
+  if (follow.length) lines.push('上次人工要求修改，请单独验收 · ' + follow.join('、'))
+  if (previous.imported) lines.push('上版状态来自导入的复查单，未核验上版原片或文件来源。')
   return lines
 }
 
@@ -571,7 +576,11 @@ export function Result({
         <p>
           {r.poster
             ? '检查单张封面。'
-            : '在 ' +
+            : (r.scanMode === 'sequential'
+                ? '已按时间戳逐帧浏览变化，从 '
+                : r.scanMode === 'fallback'
+                  ? '已退回密集时间点扫描，从 '
+                  : '按时间抽查，从 ') +
               r.sampleCount +
               ' 个候选时刻中挑选画面，结合短时变化、时间覆盖与金额时段补查，另有 ' +
               pictures +

@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { FileOutput } from 'lucide-react'
+import { ticketJSON } from './ticket'
 import { Captions, Check, ClipboardCopy, Download, FileCode2, FileText, LockKeyhole } from 'lucide-react'
 import { Modal } from '../ui'
 import { download, recordJSON, reportHTML, sendText, srt, todo } from './report'
@@ -40,6 +42,16 @@ export function Export({ data, close }: { data: RecordSet; close: () => void }) 
             随报告附上命中画面的缩略图
           </label>
         </div>
+        <button
+          onClick={() => download(ticketJSON(data), name + '-recheck.json', 'application/json;charset=utf-8')}
+        >
+          <FileOutput size={20} />
+          <span>
+            <b>保存下次复查单</b>
+            <small>下次选好新版素材后导入。只含规则、提示状态及哪些项要求修改</small>
+          </span>
+          <Download size={17} />
+        </button>
         {!data.session.poster && (
           <button
             disabled={!task.length}

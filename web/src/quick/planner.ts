@@ -29,9 +29,8 @@ export function sketch(image: ImageData): Uint8Array {
 
 export function rank(frames: Slide[]): Rank[] {
   const step = frames.length > 1 ? frames[1].time - frames[0].time : 1
-  const intervals = [
-    ...new Set([1, 0.32, 0.66, 1.2].map((v, i) => (i ? Math.max(1, Math.round(v / step)) : 1))),
-  ]
+  const scales = step < 0.09 ? [0, 0.075, 0.16, 0.32, 0.66, 1.2] : [0, 0.32, 0.66, 1.2]
+  const intervals = [...new Set(scales.map((v, i) => (i ? Math.max(1, Math.round(v / step)) : 1)))]
   return frames.map(({ time, edges }, index) => {
     let flash = 0,
       change = 0
@@ -65,8 +64,9 @@ export function slots(duration: number, thorough: boolean) {
   return Array.from({ length: n }, (_, i) => precise(((i + 0.5) * duration) / n))
 }
 
-export function budget(seconds: number, thorough: boolean) {
-  return Math.min(thorough ? 58 : 30, Math.max(4, Math.ceil((3 + seconds * 0.87) * (thorough ? 1.85 : 1))))
+export function budget(seconds: number, _thorough: boolean) {
+  // Both scouts share an OCR budget so that a denser scout need not double inference cost.
+  return Math.min(30, Math.max(4, Math.ceil(3 + seconds * 0.87)))
 }
 const priceCue = /[元块￥¥]|到手|只要|售价|券后|价格/
 const nearest = (t: number, all: { time: number }[]) =>

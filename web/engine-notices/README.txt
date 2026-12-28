@@ -25,3 +25,12 @@ voice-zh-q8.bin with the original tokens.txt renamed to voice-zh.txt.
 See Apache-2.0.txt in this folder. No upstream endorsement is implied.
 Local build inputs and SHA-256 values are listed in scripts/web_models.py.
 Reproduction instructions are in research/BROWSER_SPEECH.md.
+Mediabunny 1.66.8 / Copyright (c) 2026-present, Vanilagy and contributors.
+CutPact uses the unmodified npm package under Mozilla Public License 2.0
+for optional browser-native sequential decoding. The corresponding human-
+readable source (package/src/) is available at no charge from the same
+version-pinned package used by our locked build:
+https://registry.npmjs.org/mediabunny/-/mediabunny-1.66.8.tgz
+https://github.com/Vanilagy/mediabunny
+See MPL-2.0.txt in this folder. The CutPact code that calls this library
+is kept in separate files. No contributor endorsement is implied.

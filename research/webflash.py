@@ -10,14 +10,15 @@ import statistics
 from pathlib import Path
 
 SEED = 1597719
+SEQUENTIAL_SEED = 2710943
 LENGTHS = (1, 2, 4, 8, 15, 24)
 STYLES = ("caption", "outline", "tag")
 METHODS = ("uniform", "quick")
 N = 72
 
 
-def cases():
-    rng = random.Random(SEED)
+def cases(seed=SEED):
+    rng = random.Random(seed)
     rows = []
     for length in LENGTHS:
         for task in ("word", "price"):
@@ -55,7 +56,7 @@ def cases():
     return [{**row, "id": n} for n, row in enumerate(rows)]
 
 
-def generate(out):
+def generate(out, seed=SEED):
     from PIL import ImageFont
 
     from research.flashcheck import font_path
@@ -63,7 +64,7 @@ def generate(out):
 
     out.mkdir(exist_ok=False, parents=True)
     fonts = {size: ImageFont.truetype(str(font_path()), size) for size in (13, 16, 17, 20, 22, 28)}
-    data = cases()
+    data = cases(seed)
     for row in data:
         path = out / f"{row['id']:03}.mp4"
         render(row, path, fonts)
@@ -73,15 +74,20 @@ def generate(out):
     (out / "index.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", "utf8")
 
 
-def summarize(rows):
+def summarize(rows, sequential=False):
+    methods = ("quick", "sequential") if sequential else METHODS
+    baseline, experiment = methods
+    seed = SEQUENTIAL_SEED if sequential else SEED
     if len(rows) != N or len({r["case"]["sha256"] for r in rows}) != N:
         raise ValueError("Incomplete paired set")
-    for row, planned in zip(rows, cases(), strict=True):
+    for row, planned in zip(rows, cases(seed), strict=True):
         c = row["case"]
         if {key: c[key] for key in planned} != planned:
             raise ValueError("Case definitions differ")
-        for key in METHODS:
+        for key in methods:
             run = row[key]
+            if sequential and (run["mode"] != key or run["candidates"] != (192 if key == "sequential" else 48)):
+                raise ValueError("Missing sequential coverage or unreported fallback")
             if (
                 len(run["times"]) != 10
                 or len(set(run["times"])) != 10
@@ -100,7 +106,7 @@ def summarize(rows):
     positive = [r for r in rows if r["case"]["positive"]]
     negative = [r for r in rows if not r["case"]["positive"]]
     result = {"n": len(rows), "positive": len(positive), "negative": len(negative)}
-    for key in METHODS:
+    for key in methods:
         result[key] = {
             "localized": sum(r[key]["hit"] for r in positive),
             "near_target": sum(r[key]["candidate"] for r in positive),
@@ -112,12 +118,12 @@ def summarize(rows):
                 for n in LENGTHS
             },
         }
-    deltas = [int(r["quick"]["hit"]) - int(r["uniform"]["hit"]) for r in positive]
+    deltas = [int(r[experiment]["hit"]) - int(r[baseline]["hit"]) for r in positive]
     rng = random.Random(812)
     values = sorted(sum(rng.choices(deltas, k=len(deltas))) / len(deltas) for _ in range(5000))
     result["paired"] = {
-        "quick_only": deltas.count(1),
-        "uniform_only": deltas.count(-1),
+        experiment + "_only": deltas.count(1),
+        baseline + "_only": deltas.count(-1),
         "difference": round(sum(deltas) / len(deltas), 5),
         "interval": [round(values[i], 5) for i in [125, 4874]],
     }
@@ -129,9 +135,10 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--generate", type=Path)
     mode.add_argument("--score", type=Path)
+    parser.add_argument("--sequential", action="store_true", help="Use the second, independent comparison")
     args = parser.parse_args()
     if args.generate:
-        generate(args.generate)
+        generate(args.generate, SEQUENTIAL_SEED if args.sequential else SEED)
     else:
         data = [json.loads(line) for line in args.score.read_text("utf8").splitlines()]
-        print(json.dumps(summarize(data), ensure_ascii=False, indent=2))
+        print(json.dumps(summarize(data, args.sequential), ensure_ascii=False, indent=2))

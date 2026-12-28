@@ -3,7 +3,7 @@ const assert = require('node:assert/strict')
 const esbuild = require('esbuild')
 const { outputFiles } = esbuild.buildSync({
   stdin: {
-    contents: ['money', 'media', 'planner', 'verdict', 'report']
+    contents: ['money', 'media', 'planner', 'verdict', 'report', 'ticket', 'brief']
       .map((n) => "export * from './src/quick/" + n + "'")
       .join('\n'),
     resolveDir: __dirname,
@@ -233,4 +233,75 @@ test('handoff never emits executable input, original filename, raw source, or ov
   assert.ok(!('thumb' in raw.frames[0]))
   assert.ok(!('file' in raw))
   assert.equal(raw.marks.price.note, data.marks.price.note)
+})
+test('a recheck file contains no footage, transcription or private comments and rejects incompatible data', () => {
+  const session = sample('59元', {
+    spec: q.demoBrief,
+    cues: [{ source: 'voice', start: 0.5, end: 1.5, text: '我的秘密台词', score: 0.9 }],
+  })
+  const data = {
+    session,
+    version: 3,
+    checks: run(session),
+    change: [],
+    marks: { price: { decision: 'fix', note: '我的建议不外传' } },
+  }
+  const raw = q.ticketJSON(data)
+  assert.ok(!raw.includes('我的') && !raw.includes('59元') && !raw.includes('jpeg'))
+  const imported = q.parseTicket(raw, false)
+  assert.equal(imported.prior.version, 3)
+  assert.deepEqual(imported.spec, q.demoBrief)
+  assert.deepEqual(imported.prior.manual, ['price'])
+  assert.throws(() => q.parseTicket(raw, true))
+  assert.throws(() => q.parseTicket(q.recordJSON(data), false))
+  for (const bad of [
+    (r) => r.rows.pop(),
+    (r) => r.rows.push(r.rows[0]),
+    (r) => (r.rows[0].id = '__proto__'),
+    (r) => (r.hadVoice = 1),
+    (r) => (r.spec.price = 'nonsense'),
+    (r) => (r.spec.outro = '新要求'),
+    (r) => (r.spec.forbidden = null),
+    (r) => (r.spec.voice = false),
+    (r) => (r.version = -1),
+    (r) => (r.rows[0].state = 'approved'),
+    (r) => (r.rows[0].fix = 'yes'),
+  ]) {
+    const value = JSON.parse(raw)
+    bad(value)
+    assert.throws(() => q.parseTicket(JSON.stringify(value), false))
+  }
+})
+test('pasted suggestions keep source phrases and refuse unsupported or contradictory instructions', () => {
+  const raw =
+    '到手价 39 元。\n片头 3 秒必须出现“青柚”。\n片尾保留“立即选购”。\n不要出现“全网最低”。\n最好保留气泡升起的镜头。'
+  const draft = q.draftBrief(raw, false)
+  assert.deepEqual(
+    draft.map((x) => x.field),
+    ['price', 'intro', 'outro', 'forbidden', undefined],
+  )
+  assert.equal(draft[1].source, '片头 3 秒必须出现“青柚”')
+  assert.deepEqual(q.applyDraft(draft, [true, true, true, true, true], q.emptyBrief, false), q.demoBrief)
+  assert.equal(q.applyDraft(draft, [true, true, false, false], q.emptyBrief, false).outro, '')
+  for (const text of [
+    '原价 99 元，售价 49 元',
+    '售价 39 元；到手价 29 元',
+    '口播必须念出“到手价 39 元”',
+    '禁止漏掉“立即选购”',
+    '不要忘记展示“二维码”',
+    '片头 5 秒必须出现“商品名”',
+    '可以保留“原价”',
+    '片尾不能出现“二维码”',
+    '如果卖完则显示“缺货”',
+    '展示“已售”但不要展示“售罄”',
+  ]) {
+    const rows = q.draftBrief(text, false)
+    assert.ok(
+      rows.every((r) => !r.field && r.source.length > 0),
+      text,
+    )
+  }
+  assert.throws(() => q.draftBrief('文字\n'.repeat(41), false))
+  assert.equal(q.draftBrief('片头出现“品牌”', true)[0].field, undefined)
+  assert.equal(q.draftBrief('画面出现“夏日特供”', false)[0].field, 'required')
 })

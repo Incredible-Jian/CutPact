@@ -17,7 +17,7 @@ import { checkSession, demoBrief, emptyBrief, retainMarks, validate } from './ve
 import { Landing } from './Landing'
 import { Progress, Setup } from './Setup'
 import { Result } from './Result'
-import type { Prior } from './Result'
+import type { Prior } from './ticket'
 import { loadSample, portable } from './source'
 import type { Brief, Clip, Cue, Frame, Marks, Phase, Session } from './types'
 import './quick.css'
@@ -147,7 +147,8 @@ export function Quick() {
       }
       if (revision && session) {
         compare({
-          checks,
+          checks: checks.map(({ id, title, state }) => ({ id, title, state })),
+          manual: checks.filter((row) => marks[row.id]?.decision === 'fix').map((row) => row.id),
           version: (previous?.version || 0) + 1,
           hadCaptions: session.cues.some((c) => c.source === 'captions'),
           hadVoice: session.cues.some((c) => c.source === 'voice'),
@@ -367,6 +368,17 @@ export function Quick() {
           start={() => void start()}
           busy={busy}
           revision={!!previous}
+          existing={!!session}
+          prior={previous}
+          loadTicket={(data) => {
+            if (data) {
+              compare(data.prior)
+              change(data.spec)
+            } else {
+              compare(undefined)
+            }
+            fail('')
+          }}
           demo={demo}
           cache={cache}
           failure={failure}
@@ -433,6 +445,17 @@ export function Quick() {
               <HardDrive size={18} />
               <div>
                 <h3>识别引擎</h3>
+                <p>
+                  逐帧浏览基于 WebCodecs 和 Mediabunny
+                  1.66.8。浏览的帧只用于挑选候选画面，不会对每一帧做文字识别。
+                  <a
+                    href="https://registry.npmjs.org/mediabunny/-/mediabunny-1.66.8.tgz"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    获取 MPL 2.0 组件源码
+                  </a>
+                </p>
                 <p>
                   PP-OCRv4 画面识别及运行时约 30.5 MB。普通话口播使用 Zipformer CTC 量化模型，另约 26.4
                   MB。关闭口播后仍可导入 SRT / VTT 字幕。

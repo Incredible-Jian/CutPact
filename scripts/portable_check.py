@@ -23,7 +23,7 @@ SAMPLES = (
     "showcase/v2/proxy.mp4",
     "showcase/v3/proxy.mp4",
 )
-LICENSE_FILES = ("Apache-2.0.txt", "ORT-LICENSE.txt", "ORT-ThirdPartyNotices.txt", "README.txt")
+LICENSE_FILES = ("Apache-2.0.txt", "ORT-LICENSE.txt", "ORT-ThirdPartyNotices.txt", "MPL-2.0.txt", "README.txt")
 INTRO = """帧契 CutPact · 离线快检
 
 将压缩包解压到本机，用桌面版 Chrome 或 Edge 打开 CutPact.html。

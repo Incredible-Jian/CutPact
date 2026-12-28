@@ -39,6 +39,7 @@ export type Session = {
   poster: boolean
   spec: Brief
   sampleCount: number
+  scanMode?: 'cover' | 'quick' | 'sequential' | 'fallback'
   warnings: string[]
   took: number
 }

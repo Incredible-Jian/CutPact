@@ -35,68 +35,14 @@ export function MediaSummary({ clip }: { clip: Clip }) {
     </div>
   )
 }
-export function BriefFields({
-  value,
-  change,
-  poster,
-  locked = false,
-}: {
-  value: Brief
-  change: (v: Brief) => void
-  poster: boolean
-  locked?: boolean
-}) {
-  const field = (id: 'forbidden' | 'required' | 'intro' | 'outro', label: string, placeholder: string) => (
-    <label className="qc-field">
-      {label}
-      <input
-        type="text"
-        placeholder={placeholder}
-        value={value[id]}
-        maxLength={248}
-        autoComplete="off"
-        spellCheck={false}
-        onChange={(e) => change({ ...value, [id]: e.target.value })}
-      />
-    </label>
-  )
-  return (
-    <fieldset className="qc-fields" disabled={locked}>
-      <legend>
-        {locked ? '沿用上一版的要求' : '交付要求'}
-        <span>{locked ? '同一组规则对比' : '选填 · 多个词用逗号隔开'}</span>
-      </legend>
-      <div className="qc-grid">
-        <label className="qc-field">
-          约定到手价
-          <span className="qc-amount">
-            <input
-              type="text"
-              inputMode="decimal"
-              value={value.price}
-              maxLength={14}
-              placeholder="如 39.90"
-              autoComplete="off"
-              spellCheck={false}
-              onChange={(e) => change({ ...value, price: e.target.value })}
-            />
-            <i>元</i>
-          </span>
-        </label>
-        {field('required', '画面里必须出现', '如 品牌名、产品名')}
-      </div>
-      {field('forbidden', poster ? '画面避用词' : '画面、口播和字幕避用词', '如 绝对有效，全网最低')}
-      {!poster && (
-        <div className="qc-grid">
-          {field('intro', '片头 3 秒须出现', '如 青柚')}
-          {field('outro', '片尾 3 秒须出现', '如 立即选购')}
-        </div>
-      )}
-    </fieldset>
-  )
-}
-
+import { BriefFields } from './BriefFields'
+import type { Ticket, Prior } from './ticket'
+import { ImportTicket } from './ImportTicket'
+import { Paste } from './Paste'
 type Inputs = {
+  existing: boolean
+  prior?: Prior
+  loadTicket: (data?: Ticket) => void
   clip: Clip
   brief: Brief
   change: (v: Brief) => void
@@ -124,6 +70,9 @@ export function Setup({
   busy,
   revision,
   demo,
+  existing,
+  prior,
+  loadTicket,
   cache,
   failure,
   backName,
@@ -187,6 +136,24 @@ export function Setup({
           </div>
         </section>
         <section className="qc-setting">
+          {!existing &&
+            (!revision ? (
+              <div className="qc-brief-tools">
+                <Paste poster={clip.poster} brief={brief} apply={change} />
+                <ImportTicket poster={clip.poster} apply={loadTicket} />
+              </div>
+            ) : (
+              prior?.imported && (
+                <div className="qc-ticket-loaded">
+                  <span>
+                    已沿用第 {prior.version} 版复查单。{prior.hadCaptions ? '请另附新版字幕。' : ''}
+                  </span>
+                  <button className="quiet" onClick={() => loadTicket()}>
+                    取消对比
+                  </button>
+                </div>
+              )
+            ))}
           <BriefFields value={brief} change={change} poster={clip.poster} locked={revision} />
           {!clip.poster && (
             <div className="qc-optional">
@@ -206,8 +173,8 @@ export function Setup({
               <label className="qc-switch">
                 <ScanLine size={18} />
                 <span>
-                  <strong>提高抽帧密度</strong>
-                  <small>适合切换快、贴片多的短片，耗时会增加</small>
+                  <strong>逐帧寻找贴片</strong>
+                  <small>逐帧看变化，只识别选中的画面。不支持时退回密集抽查</small>
                 </span>
                 <input
                   type="checkbox"

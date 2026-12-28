@@ -186,8 +186,27 @@ export async function analyze(
       }
     }
     cues.sort((a, b) => a.start - b.start)
-    const scan: Slide[] = []
-    if (!clip.poster) {
+    let scan: Slide[] = []
+    let scanMode: Session['scanMode'] = clip.poster ? 'cover' : 'quick'
+    if (!clip.poster && spec.thorough) {
+      try {
+        update({ label: '准备逐帧扫描', detail: '打开本机视频解码器', value: 0.39 })
+        const { sequential } = await import('./sequential')
+        scan = await sequential(clip, signal, (n, t) =>
+          update({
+            label: '逐帧寻找短时贴片',
+            detail: '已浏览 ' + n + ' 帧 · ' + timeOf(t),
+            value: 0.39 + 0.13 * (t / duration),
+          }),
+        )
+        scanMode = 'sequential'
+      } catch {
+        signal.throwIfAborted()
+        scanMode = 'fallback'
+        warnings.push('当前文件或设备不支持连续逐帧扫描，已改用较密的时间点抽查。')
+      }
+    }
+    if (!clip.poster && !scan.length) {
       const tiny = pixels(clip, 176)
       const points = slots(duration, spec.thorough)
       for (const time of points) {
@@ -233,6 +252,7 @@ export async function analyze(
       duration,
       poster: clip.poster,
       sampleCount: scan.length || 1,
+      scanMode,
       took: precise((performance.now() - started) / 1000),
     }
   })

@@ -279,7 +279,7 @@ export function checkSession(r: Session): Check[] {
       ['attention', 'review', 'observed'].indexOf(b.state),
   )
 }
-export function difference(previous: Check[], next: Check[]) {
+export function difference(previous: Pick<Check, 'id' | 'state'>[], next: Check[]) {
   const old = new Map(previous.map((item) => [item.id, item]))
   const fresh: Check[] = [],
     cleared: Check[] = [],
