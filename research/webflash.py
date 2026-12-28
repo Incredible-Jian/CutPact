@@ -62,7 +62,7 @@ def generate(out):
     from research.holdout import render
 
     out.mkdir(exist_ok=False, parents=True)
-    fonts = {size: ImageFont.truetype(str(font_path()), size) for size in (13, 17, 22, 28)}
+    fonts = {size: ImageFont.truetype(str(font_path()), size) for size in (13, 16, 17, 20, 22, 28)}
     data = cases()
     for row in data:
         path = out / f"{row['id']:03}.mp4"
