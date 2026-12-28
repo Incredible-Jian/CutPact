@@ -1,0 +1,166 @@
+.qc-pins {
+  padding: 0 18px 0;
+  border-top: 1px solid #e4eae2;
+}
+.qc-pin-bar,
+.qc-pin-help,
+.qc-pin-jump {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.qc-pin-bar {
+  min-height: 45px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 5px 0;
+}
+.qc-pin-bar > .quiet {
+  color: #1e543c;
+  font-weight: 650;
+  font-size: 13px;
+}
+.qc-pin-bar small,
+.qc-pin-help,
+.qc-pin-edit > p,
+.qc-pin-confirm p {
+  color: #496151;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.qc-pins ol {
+  padding: 0 0 7px;
+  margin: 0;
+  list-style: none;
+  max-height: 173px;
+  overflow: auto;
+}
+.qc-pins li {
+  margin-bottom: 5px;
+}
+.qc-pin-jump {
+  border: 1px solid #dde7d8;
+  background: #f7f9f3;
+  border-radius: 9px;
+  width: 100%;
+  max-width: 100%;
+  padding: 11px 12px;
+  color: #214932;
+  line-height: 1.5;
+  font-size: 13px;
+  text-align: left;
+}
+.qc-pin-jump:hover {
+  border-color: #8db298;
+}
+.qc-pin-jump time {
+  font:
+    12px ui-monospace,
+    monospace;
+}
+.qc-pin-jump svg,
+.qc-pin-jump time {
+  flex-shrink: 0;
+}
+.qc-pin-jump span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
+}
+.qc-pin-stage {
+  display: flex;
+  justify-content: center;
+  background: #0d241c;
+  border-radius: 13px;
+  overflow: hidden;
+  padding: 10px;
+}
+.qc-pin-target {
+  position: relative;
+  display: block;
+  cursor: crosshair;
+  border: none;
+  background: none;
+  padding: 0;
+}
+.qc-pin-target img {
+  width: 100%;
+  display: block;
+  user-select: none;
+}
+.qc-pin-target i {
+  width: 25px;
+  height: 25px;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 3px solid #fff;
+  box-shadow:
+    0 0 0 2px #dd4711,
+    0 2px 8px #0008;
+  border-radius: 50%;
+  background: #f16c2830;
+  pointer-events: none;
+}
+.qc-pin-help {
+  min-height: 45px;
+  flex-wrap: wrap;
+  padding: 5px 0;
+}
+.qc-pin-help .quiet {
+  margin-left: auto;
+  font-size: 13px;
+}
+.qc-pin-edit label {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+}
+.qc-pin-edit textarea {
+  display: block;
+  min-height: 80px;
+  margin: 7px 0 9px;
+  width: 100%;
+  border: 1px solid #c9d9c9;
+  border-radius: 10px;
+  padding: 11px 13px;
+  resize: vertical;
+  font-weight: 400;
+  line-height: 1.55;
+}
+.qc-pin-remove {
+  margin-right: auto;
+  color: #923c25;
+}
+.qc-pin-confirm h3 {
+  font-size: 17px;
+  margin-bottom: 9px;
+}
+.qc-pin-confirm .qc-confirm,
+.qc-pin-edit .qc-confirm {
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+@media (max-width: 580px) {
+  .qc-pins {
+    padding-inline: 12px;
+  }
+  .qc-pin-bar small {
+    font-size: 12px;
+  }
+  .qc-pin-help {
+    font-size: 12px;
+  }
+  .qc-pin-edit .qc-confirm {
+    gap: 9px;
+  }
+  .qc-pin-edit .btn {
+    padding-inline: 11px;
+    font-size: 13px;
+  }
+  .qc-pin-jump {
+    padding: 10px 8px;
+    gap: 5px;
+  }
+}

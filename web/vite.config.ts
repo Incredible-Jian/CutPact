@@ -31,6 +31,18 @@ export default defineConfig(({ mode }) => ({
                 injectTo: 'head-prepend',
               },
               { tag: 'meta', attrs: { name: 'referrer', content: 'no-referrer' }, injectTo: 'head-prepend' },
+              ...Object.entries({
+                'og:type': 'website',
+                'og:locale': 'zh_CN',
+                'og:title': '帧契 CutPact · 发片前，把关键细节对一遍',
+                'og:description':
+                  '直接在浏览器里核对价签、普通话口播和片尾文案。选择本机视频，点开时间码复核，导出给剪辑师的修改清单。',
+                'og:image': 'https://incredible-jian.github.io/CutPact/social.png',
+                'og:image:width': '1200',
+                'og:image:height': '630',
+                'og:url': 'https://incredible-jian.github.io/CutPact/',
+                'og:image:alt': '虚构短片中口播报 39 元，价签却写 59 元。帧契提供可回听的时间点。',
+              }).map(([property, content]) => ({ tag: 'meta', attrs: { property, content } })),
             ]
           : []
       },

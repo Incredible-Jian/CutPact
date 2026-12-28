@@ -36,14 +36,27 @@ async function download(root: string, inputs: readonly Asset[], embedded?: Embed
   if (base.origin !== scope.location.origin || !base.pathname.endsWith('/engine/'))
     throw Error('Unexpected engine path')
   let loaded = 0
-  const cache = await scope.caches?.open(CACHE).catch(() => undefined)
+  let cache: Cache | undefined
+  try {
+    cache = await scope.caches?.open(CACHE)
+  } catch {
+    // Storage may be disabled even when the Worker is allowed to fetch and verify weights.
+  }
   async function get([file, bytes, expected]: Asset) {
     const url = new URL(file, base)
     const cached = await cache?.match(url).catch(() => undefined)
     const response =
       cached ||
-      (await fetch(url, { credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(150000) }))
-    if (!response.ok || !response.body) throw Error(failLoad)
+      (await fetch(url, {
+        credentials: 'omit',
+        redirect: 'error',
+        cache: 'no-store',
+        signal: AbortSignal.timeout(150000),
+      }))
+    if (!response.ok || !response.body) {
+      if (cached) await cache?.delete(url).catch(() => false)
+      throw Error(failLoad)
+    }
     const stream = response.body.getReader(),
       data = new Uint8Array(bytes)
     let offset = 0
@@ -52,7 +65,8 @@ async function download(root: string, inputs: readonly Asset[], embedded?: Embed
       if (done) break
       if (offset + value.length > bytes) {
         await stream.cancel()
-        throw Error(failLoad)
+        if (cached) await cache?.delete(url).catch(() => false)
+        throw Error('模型文件超出预期长度，已停止加载。请重试。')
       }
       data.set(value, offset)
       offset += value.length

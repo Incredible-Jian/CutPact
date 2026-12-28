@@ -1,10 +1,18 @@
 # CutPact
 
-A self-hosted Chinese short-video review workspace for editors and brand reviewers. Compare a campaign brief with spoken claims, visible text and technical delivery requirements. Each finding links to a frame or an audio interval. A reviewer's decision stays separate from the machine result.
+Check a Chinese short video in your browser or run a self-hosted workspace for editors and brand reviewers. Compare a campaign brief with spoken claims, visible text and technical delivery requirements. Each finding links to a frame or an audio interval. A reviewer's decision stays separate from the machine result.
 
-[Interactive demo](https://incredible-jian.github.io/CutPact/) · [Sampling lab](https://incredible-jian.github.io/CutPact/#demo=v1&lab=1) · [Releases](https://github.com/Incredible-Jian/CutPact/releases/latest)
+[Browser checker](https://incredible-jian.github.io/CutPact/) · [Offline checker](https://github.com/Incredible-Jian/CutPact/releases/download/v0.3.0/CutPact-0.3.0-portable.zip) · [Studio demo](https://incredible-jian.github.io/CutPact/#demo=v1) · [Sampling lab](https://incredible-jian.github.io/CutPact/#demo=v1&lab=1) · [Releases](https://github.com/Incredible-Jian/CutPact/releases/latest)
 
-The three synthetic edits demonstrate a spoken price of CNY 39 against a visible price of 59, a half-second forbidden phrase, and a missing end card introduced during revision. The public demo uses real precomputed reports. It never accepts uploads or stores review decisions.
+## Try a local file
+
+Open the checker in desktop Chrome or Edge. Choose a clip up to 90 seconds and 200 MB, a JPG or PNG cover up to 20 MB, or the built-in sample. Confirm the price, required text and exclusions. PP-OCRv4 and optional quantized Mandarin Zipformer CTC run in a WebAssembly worker. The browser requests application assets and model files (about 30.5 MB for vision and another 26.4 MB for speech). Selected media, imported captions, briefs and notes are processed locally. Pin a note to a specific position on a frame. Export an HTML report or SRT reference track. Save a private working copy to continue with the same file, or a separate recheck ticket for a different edit. Restoring a draft verifies the source bytes, repeats inference and reopens decisions if their evidence changed. Extract the offline checker and open `CutPact.html` to run without network access.
+
+The browser engine samples candidate frames. It can miss short or stylized text and mishear prices. Listen to the original audio and inspect the video. See the [guide](BROWSER.md), the [paired visual experiment](../research/WEBFLASH_2.md) and the [speech comparison](../research/BROWSER_SPEECH.md). [Explore all 72 evaluated clips](https://incredible-jian.github.io/CutPact/webflash/#027). Each method read ten frames per clip. Sparse scanning localized 27 of 48 positive events and sequential scouting located 34. [Case 002](https://incredible-jian.github.io/CutPact/webflash/#002) shows a regression. These experiments are separate from the studio benchmark below.
+
+## Replay a studio review
+
+The three synthetic edits demonstrate a spoken price of CNY 39 against a visible price of 59, a half-second forbidden phrase, and a missing end card introduced during revision. The studio demo replays recorded reports for these synthetic clips. Persistent projects and approvals require a self-hosted workspace.
 
 ## Check a missed frame
 

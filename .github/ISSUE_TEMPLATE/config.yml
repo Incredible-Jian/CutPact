@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 使用指南与支持的格式
+    url: https://github.com/Incredible-Jian/CutPact/blob/main/docs/BROWSER.md
+    about: 查看商单示例、字幕、复查单与离线处理方式
+  - name: 安全与隐私问题
+    url: https://github.com/Incredible-Jian/CutPact/blob/main/SECURITY.md
+    about: 请先读私密报告说明，切勿在公开问题区提交敏感信息

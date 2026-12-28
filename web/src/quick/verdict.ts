@@ -286,7 +286,10 @@ export function difference(previous: Pick<Check, 'id' | 'state'>[], next: Check[
     remaining: Check[] = []
   for (const row of next) {
     const before = old.get(row.id)
-    if (!before) continue
+    if (!before) {
+      if (row.state !== 'observed') fresh.push(row)
+      continue
+    }
     if (before.state === 'observed' && row.state !== 'observed') fresh.push(row)
     if (before.state !== 'observed' && row.state === 'observed') cleared.push(row)
     if (before.state !== 'observed' && row.state !== 'observed') remaining.push(row)

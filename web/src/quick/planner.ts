@@ -108,7 +108,9 @@ export function plan(data: Rank[], cap: number, cues: Cue[]) {
   let used = 0
   for (const row of ranked(data, 'flash')) {
     if (row.flash < 9 || used >= Math.max(1, Math.ceil(cap * 0.26))) break
-    if (add(row, '短时贴片', apart)) used++
+    // The spacing budget grows with clip length. Do not let an opening or
+    // closing anchor suppress a short overlay nearly a second away on a long cut.
+    if (add(row, '短时贴片', Math.min(0.6, apart))) used++
   }
   used = 0
   for (const cue of cues) {
@@ -161,7 +163,7 @@ export function revisit(
   for (const f of low.slice(0, 2)) at(f.time + 0.22, '复查模糊文字', 0.15)
   for (const item of ranked(data, 'flash')) {
     if (item.flash < 8 || chosen.length >= cap - 1) break
-    add(item, '复查短时贴片', Math.max(0.25, (duration / cap) * 0.38))
+    add(item, '复查短时贴片', Math.min(0.6, Math.max(0.25, (duration / cap) * 0.38)))
   }
   fill()
   return chosen.slice(first.length).sort(byTime)

@@ -258,6 +258,15 @@
   gap: 6px;
   line-height: 1.75;
 }
+.qc-access {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 21px;
+}
+.qc-access a {
+  text-decoration: none;
+}
 .qc-privacy {
   gap: 6px;
   color: #345b49;

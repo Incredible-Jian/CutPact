@@ -45,4 +45,6 @@ export type Session = {
 }
 export type Mark = { decision: 'fix' | 'dismiss' | 'pending'; note: string }
 export type Marks = Record<string, Mark>
+/** Reviewer-authored notes belong only to the current media. Point is normalized to the source frame. */
+export type Pin = { id: number; at: number; text: string; thumb: string; point?: [number, number] }
 export type Phase = { label: string; detail: string; value: number }

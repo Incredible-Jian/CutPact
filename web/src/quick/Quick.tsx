@@ -18,8 +18,10 @@ import { Landing } from './Landing'
 import { Progress, Setup } from './Setup'
 import { Result } from './Result'
 import type { Prior } from './ticket'
+import { restoreMarks, restorePins } from './work'
+import type { Work } from './work'
 import { loadSample, portable } from './source'
-import type { Brief, Clip, Cue, Frame, Marks, Phase, Session } from './types'
+import type { Brief, Clip, Cue, Frame, Marks, Phase, Pin, Session } from './types'
 import './quick.css'
 
 type Dialog = '' | 'privacy' | 'exit' | 'next' | 'demo'
@@ -34,7 +36,10 @@ export function Quick() {
   const [subs, sub] = useState<Cue[]>([])
   const [session, setSession] = useState<Session>()
   const [previous, compare] = useState<Prior>()
+  const [work, resume] = useState<Work>()
+  const version = work?.ticket.prior.version ?? (previous?.version || 0) + 1
   const [marks, mark] = useState<Marks>({})
+  const [pins, setPins] = useState<Pin[]>([])
   const [phase, update] = useState(initial)
   const [busy, setBusy] = useState(false)
   const [adding, append] = useState(false)
@@ -49,7 +54,7 @@ export function Quick() {
   const depth = useRef(0)
   const checks = useMemo(() => (session ? checkSession(session) : []), [session])
   const home = mode === 'home'
-  const touched = Object.values(marks).some((v) => v.note.trim() || v.decision !== 'pending')
+  const touched = pins.length > 0 || Object.values(marks).some((v) => v.note.trim() || v.decision !== 'pending')
   const refresh = () => {
     if (!portable) void cacheStatus().then(setCache)
   }
@@ -105,6 +110,8 @@ export function Quick() {
     setSession(undefined)
     compare(undefined)
     mark({})
+    setPins([])
+    resume(undefined)
     setClip(undefined)
     setDemo(0)
     change(emptyBrief)
@@ -149,7 +156,7 @@ export function Quick() {
         compare({
           checks: checks.map(({ id, title, state }) => ({ id, title, state })),
           manual: checks.filter((row) => marks[row.id]?.decision === 'fix').map((row) => row.id),
-          version: (previous?.version || 0) + 1,
+          version,
           hadCaptions: session.cues.some((c) => c.source === 'captions'),
           hadVoice: session.cues.some((c) => c.source === 'voice'),
         })
@@ -157,11 +164,13 @@ export function Quick() {
       } else if (!previous && (home || demo)) {
         change(sample ? demoBrief : emptyBrief)
       }
+      resume(undefined)
       setClip(checked)
       setDemo(sample)
       sub([])
       setSession(undefined)
       mark({})
+      setPins([])
       setMode('setup')
       top()
     } catch (e) {
@@ -187,8 +196,17 @@ export function Quick() {
     top()
     try {
       const spec = clip.poster ? { ...brief, voice: false, intro: '', outro: '' } : brief
-      const result = await analyze(clip, spec, subs, signal, update)
+      const result = await analyze(clip, spec, subs, signal, update, work && !session ? work.extra : [])
       if (signal.aborted) return
+      if (work && !session) {
+        update({ label: '恢复本版草稿', detail: '重新对齐证据与批注位置', value: 1 })
+        const prior = await restoreMarks(work, result, checkSession(result))
+        const notes = await restorePins(clip, work, signal)
+        if (signal.aborted) return
+        result.warnings.push(...prior.warnings)
+        setPins(notes)
+        mark(prior.marks)
+      }
       setSession(result)
       if (session) {
         const kept = retainMarks(marks, checks, checkSession(result))
@@ -370,6 +388,12 @@ export function Quick() {
           revision={!!previous}
           existing={!!session}
           prior={previous}
+          work={work}
+          loadWork={(item) => {
+            resume(item)
+            if (item) change(item.ticket.spec)
+            fail('')
+          }}
           loadTicket={(data) => {
             if (data) {
               compare(data.prior)
@@ -389,9 +413,12 @@ export function Quick() {
         <Result
           clip={clip}
           session={session}
+          version={version}
           checks={checks}
           marks={marks}
           update={mark}
+          pins={pins}
+          setPins={setPins}
           previous={previous}
           demo={demo}
           back={() => {
@@ -416,7 +443,7 @@ export function Quick() {
           <div>
             {home && !portable && <a href="#demo=v1">三版样片</a>}
             <button onClick={privacy}>隐私与模型</button>
-            <a href={repo + '/issues'} target="_blank" rel="noreferrer">
+            <a href={repo + '/issues/new/choose'} target="_blank" rel="noreferrer">
               反馈问题 <ArrowUpRight size={13} />
             </a>
           </div>
@@ -490,7 +517,7 @@ export function Quick() {
               </div>
             </div>
             <p>
-              需要保密的项目请使用受控设备和可信浏览器。请勿向公开反馈区附上客户素材、未发布价格或个人信息。
+              保存草稿会在本机计算原片指纹，并写入你的批注和意见。请妥善保管。需要保密的项目请使用受控设备和可信浏览器。请勿向公开反馈区附上客户素材、未发布价格或个人信息。
             </p>
             <a
               href={portable ? repo + '/tree/main/web/engine-notices' : './engine/notices/README.txt'}
@@ -509,7 +536,7 @@ export function Quick() {
           hint={
             dialog === 'exit'
               ? '将清除页面内的素材和检查结果。已导出的文件不受影响。'
-              : '切换后只保留用于比较的上一版检查项，复核意见不会自动套用。请先导出需要保留的清单。'
+              : '切换后只保留用于比较的上一版检查项，上一版的复核意见和画面批注将被清除。请先导出需要保留的清单。'
           }
         >
           <div className="qc-confirm">

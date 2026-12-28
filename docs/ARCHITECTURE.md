@@ -1,6 +1,6 @@
 # 从一条商单到一次可追溯的审阅
 
-CutPact 的核心输入是已确认的验收清单与一个具体的视频版本。机器负责找证据，人决定是否采用和交片。读项目时可以打开[示例商单](../examples/brief.txt)，同时打开[在线演示](https://incredible-jian.github.io/CutPact/)。
+CutPact 的核心输入是已确认的验收清单与一个具体的视频版本。机器负责找证据，人决定是否采用和交片。读项目时可以打开[示例商单](../examples/brief.txt)，同时打开[工作台样片](https://incredible-jian.github.io/CutPact/#demo=v1)。另有免安装的[浏览器快检实现与边界](BROWSER.md)。
 
 ## 数据和权限在哪里
 

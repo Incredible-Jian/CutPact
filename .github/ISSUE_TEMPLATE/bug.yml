@@ -1,0 +1,51 @@
+name: 报告故障 · Bug report
+description: 无法打开、识别异常、导出失败或其他可复现问题
+title: "[故障] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这里的内容会公开。请用内置虚构样片或自行编写的虚构文字复现。不要贴真实素材、截图、商单、URL 参数、控制台原文、日志、Cookie 或密钥。安全问题请走 [私密报告渠道](https://github.com/Incredible-Jian/CutPact/blob/main/SECURITY.md)。
+  - type: dropdown
+    id: edition
+    attributes:
+      label: 出现问题的版本
+      options:
+        - 在线快检
+        - 离线快检
+        - 三版样片或选帧实验室
+        - 自托管团队工作台
+        - 离线试点工具
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 操作系统、浏览器与产品版本
+      placeholder: Windows 11，Chrome，离线快检 v0.3.0
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 用虚构数据如何复现？
+      placeholder: |
+        1. 点「用样片试试」。
+        2. 开启逐帧寻找贴片。
+        3. 开始检查。
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: 预期结果和实际结果
+      description: 如涉及漏检，可注明虚构样片版本、时间码和扫描模式。请概括错误提示。
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: 发布前检查
+      options:
+        - label: 我已移除真实素材、敏感文案、凭据和个人信息。
+          required: true

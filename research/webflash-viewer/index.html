@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-__SCRIPT_HASH__'; img-src data:; media-src 'self' file:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f7f8f2">
+<title>哪一帧漏掉了？ · 帧契 WebFlash 2</title>
+<style>__STYLES__</style>
+</head>
+<body>
+<header><div class="wrap strip">
+ <a class="brand" href="https://incredible-jian.github.io/CutPact/" aria-label="帧契本机快检"><span aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="#123830"/><path d="M20 11h-6q-3 0-3 3v7m17-10h6q3 0 3 3v6M11 28v6q0 3 3 3h6m17-10v7q0 3-3 3h-6" stroke="#e6ffaa" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M18 24.2l4.3 4.3L31 19.7" stroke="#e6ffaa" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>帧契 CutPact</a>
+ <nav><a href="https://github.com/Incredible-Jian/CutPact/blob/main/research/WEBFLASH_2.md" target="_blank" rel="noreferrer">实验方法 ↗</a><a class="action" href="https://incredible-jian.github.io/CutPact/" target="_blank" rel="noreferrer">检查我的视频 ↗</a></nav>
+</div></header>
+<main class="wrap">
+ <section class="top">
+ <div><p class="kicker">WEBFLASH 2　/　浏览器选帧实验</p>
+ <h1>只读 10 帧，<em>能抓住哪一帧？</em></h1>
+ <p class="intro">同一条片，同一个识别引擎。点击取样时间，回到原片比对。</p></div>
+ <div class="scorecard">
+  <p>短时文字定位 <span>48 个合成正例</span></p>
+  <div><span>普通抽查</span><b id="num1"></b><i><i id="bar1"></i></i></div>
+  <div><span>逐帧浏览</span><b id="num2"></b><i><i id="bar2"></i></i></div>
+  <small id="totals"></small>
+ </div>
+ </section>
+ <div class="tabs" id="filters" role="group" aria-label="按实验结果筛选"></div>
+ <section class="panel" aria-label="片段与识别记录">
+  <div class="monitor">
+    <div class="now"><b id="video-id"></b><span id="frame"></span></div>
+    <div class="film"><video id="clip" muted playsinline preload="auto" aria-label="当前合成原片，静音"></video><div class="error" id="failure" role="alert" hidden>无法播放。请确认已完整解压并使用支持 H.264 的浏览器。</div></div>
+    <input id="scrub" type="range" min="0" max="191" value="0" aria-label="按帧调整播放位置">
+    <div class="controls"><button id="previous">− 1 帧</button><button id="play">播放原片</button><button id="next">+ 1 帧</button></div>
+  </div>
+  <div class="explain">
+    <div class="line"><label for="case">样本</label><select id="case"></select><span class="space"></span><button id="back" aria-label="上一支">←</button><button id="forward" aria-label="下一支">→</button></div>
+    <div aria-live="polite"><h2 id="title"></h2><p id="description"></p></div>
+    <div class="truth"><div><p class="over">渲染时记录的真值</p><strong id="target"></strong><p id="range"></p></div><button id="jump">看贴片 →</button></div>
+    <div class="axis"><span>0 秒</span><span>2 秒</span><span>4 秒</span><span>6 秒</span><span>8 秒</span></div>
+    <div id="tracks"></div>
+    <p id="locator" role="status"></p>
+    <details><summary>如何读图和计分</summary>
+    <p>浅黄色区域是生成时写入的贴片时间。每行 10 个按钮是实际文字识别时间，数值单位为秒。深色按钮表示当前所选位置。图中的色点对应这 10 次识别，竖线跟随原片播放。逐帧浏览只计算低清变化，未对全部 192 帧做文字识别。</p>
+    <p>正例要求明确提示、文字匹配，且证据位于真值前后各 1 帧容差内。阴性对照仅检查是否触发明确误报。需确认单列。帧号从 0 开始。定位原片使用浏览器解码，帧边界处可能与评测设备有细微差别。文字记录与计分在实验时保存，回放不会改变结果。</p></details>
+    <details><summary>当前原片与实测记录</summary><p class="mono" id="fingerprint"></p>
+      <a id="original" download>下载当前原片</a> · <a href="./raw.jsonl" download>下载所有逐项记录</a></details>
+  </div>
+ </section>
+ <section class="breakdown"><div><h2>按闪现时长拆开看</h2><p>每列 8 支正例。只闪一两帧时，顺序浏览可以看到更多短时变化。其他时长上也有普通抽查表现更好的小组。</p></div>
+ <table><caption>命中数 / 每组 8 个目标</caption><thead><tr><th>持续帧数</th><th>1</th><th>2</th><th>4</th><th>8</th><th>15</th><th>24</th></tr></thead><tbody id="by-duration"></tbody></table></section>
+ <section class="read"><h2>这项实验能告诉我们什么</h2>
+ <p>72 支合成片均为 8 秒、24 fps、360 × 640。正例是错误价格或指定避用词，24 支阴性对照含正确价格、原价和近似词。两种方法的负例明确误报均为 0/24，仍可能要求人工核对。</p>
+ <p>相较普通抽查，逐帧浏览增加 9 个定位，也丢掉 2 个。净增 14.6 个百分点，视频级配对重抽样的 95% 区间约为 +2.1 至 +27.1 个百分点。两组的初筛帧数和局部对比窗口不同。低清扫描与解码有额外开销。该受控实验无法证明真实广告准确率、节约工时或商业收益。</p></section>
+</main>
+<footer class="wrap">帧契 CutPact　/　合成数据研究与评估　·　2026.12.28</footer>
+<script id="record" type="application/json">__DATA__</script>
+<script>__SCRIPT__</script>
+</body></html>

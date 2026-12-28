@@ -8,14 +8,31 @@
 
 **口播说 39 元，画面写 59 元。交片前，点开证据看一眼。**
 
-一个面向短视频品牌方、剪辑师和审核人的中文交付复核工作台。<br>
-商单拆解 · 本地 OCR / ASR · 时间码取证 · 改版对比 · 人工签核
+在浏览器里核对自己的短片和封面。素材留在本机，修改意见能直接放进剪辑时间轴。<br>
+个人快检 · 团队复核 · 可复现的选帧实验
 
-[**打开交互样片**](https://incredible-jian.github.io/CutPact/)　·　[**选帧实验室**](https://incredible-jian.github.io/CutPact/#demo=v1&lab=1)　·　[**下载发布包**](https://github.com/Incredible-Jian/CutPact/releases/latest)　·　[研究记录](docs/RESEARCH.md)　·　[English](docs/EN.md)
+[**打开本机快检**](https://incredible-jian.github.io/CutPact/)　·　[**下载离线快检**](https://github.com/Incredible-Jian/CutPact/releases/download/v0.3.0/CutPact-0.3.0-portable.zip)　·　[**选帧实验室**](https://incredible-jian.github.io/CutPact/#demo=v1&lab=1)　·　[**下载发布包**](https://github.com/Incredible-Jian/CutPact/releases/latest)　·　[研究记录](docs/RESEARCH.md)　·　[English](docs/EN.md)
 
 </div>
 
-[![帧契工作台实拍。左边画面标出了 59 元，右边保留了口播 39 元和复核入口。](docs/images/review.png)](https://incredible-jian.github.io/CutPact/)
+[![本机快检首页。点回听原声可以听见口播报 39 元，画面却是 59 元。](docs/images/quick-home.png)](https://incredible-jian.github.io/CutPact/)
+
+## 先查一条自己的片
+
+1. 用桌面版 Chrome 或 Edge [打开快检](https://incredible-jian.github.io/CutPact/)。选择本机视频或封面，也可以点「用样片试试」。支持 90 秒、200 MB 以内的视频和 20 MB 以内的 JPG、PNG。推荐 H.264 + AAC 的 MP4。
+2. 粘贴品牌要求，确认价格、避用词及片头片尾文案，按需附上字幕。点「开始本机检查」。网页首次加载画面引擎约 30.5 MB，勾选普通话另需约 26.4 MB。用于识别的文件、文字与意见留在浏览器里。无需登录或模型密钥。
+3. 点时间码回听、暂停补查，也能在画面上点明要改的位置。把意见导成图文报告，或将 SRT 放进剪辑软件的**参考字幕轨**。
+4. 明天接着审同一版，保存**本版草稿**。剪辑师交回了新版本，导入**上版复查单**。两者单独保存，快检没有后台项目库。
+
+[![本机检查结果，跳到原片听口播、看价签、给剪辑师留言](docs/images/quick-result.png)](docs/BROWSER.md)
+
+| 想做什么 | 打开哪个版本 | 运行方式 |
+|---|---|---|
+| 检查自己的素材 | [网页快检](https://incredible-jian.github.io/CutPact/) · [离线快检](https://github.com/Incredible-Jian/CutPact/releases/download/v0.3.0/CutPact-0.3.0-portable.zip) | 浏览器实际运行 OCR 和普通话识别。离线 ZIP 解压后双击 `CutPact.html`，模型已内置 |
+| 先看看团队怎么复核 | [三版交互样片](https://incredible-jian.github.io/CutPact/#demo=v1) · [离线样片](https://github.com/Incredible-Jian/CutPact/releases/download/v0.3.0/CutPact-0.3.0-offline-demo.zip) | 展示虚构素材的预计算报告，可以看每轮取证和改稿。不能导入自己的文件 |
+| 多人审片、签核、留档 | [团队工作台](https://github.com/Incredible-Jian/CutPact/releases/download/v0.3.0/CutPact-0.3.0-studio.zip) · [部署步骤](#quickstart) | 自托管 FastAPI 和 LangGraph 任务服务，支持项目权限、复核历史与审阅包 |
+
+遇到模型下载失败、字幕格式错误或重开项目的问题，可先看[快检指南和示例商单](docs/BROWSER.md)。提交[使用反馈](https://github.com/Incredible-Jian/CutPact/issues/new/choose)时请用虚构资料，保护未发布的客户信息。
 
 ## 用一分钟试完三个版本
 
@@ -25,9 +42,11 @@
 | [V2 · 修改](https://incredible-jian.github.io/CutPact/#demo=v2) | 打开「版本对比」，点新增问题 | 两处原问题改善。片尾变为「探索更多」，商单指定的画面文案「立即选购」证据不足 |
 | [V3 · 复查](https://incredible-jian.github.io/CutPact/#demo=v3) | 检查片尾，再试「提交审阅」 | 找回指定文案。所有初检项均有匹配或抽样未见，仍须人工复核才能批准 |
 
-**要在没有网络的会议室演示？** [下载离线交互样片](https://github.com/Incredible-Jian/CutPact/releases/download/v0.2.0/CutPact-0.2.0-offline-demo.zip)，解压后用 Chrome 或 Edge 打开 `CutPact-offline-demo.html`。三版视频、口播、取证轨迹和逐帧实验均内置，不需要安装 Python。
+**要在没有网络的会议室演示？** [下载离线交互样片](https://github.com/Incredible-Jian/CutPact/releases/download/v0.3.0/CutPact-0.3.0-offline-demo.zip)，解压后用 Chrome 或 Edge 打开 `CutPact-offline-demo.html`。三版视频、口播、取证轨迹和逐帧实验均内置，不需要安装 Python。
 
-**在线页仅使用预先实跑的虚构样片，浏览器不接收客户文件。** 可模拟复核、查看执行轨迹和导出示例。上传真实视频、管理成员及持久保存审阅结论请使用自托管版。演示素材、商品与语音来源见[素材记录](docs/ASSETS.md)。
+[![团队复核工作台，左边标出 59 元，右边保留口播 39 元与人工审阅入口。](docs/images/review.png)](https://incredible-jian.github.io/CutPact/#demo=v1)
+
+以上时间码来自团队版预先保存的真实运行记录。快检使用独立的浏览器引擎，命中时刻及转写可能不同。演示素材、商品与语音来源见[素材记录](docs/ASSETS.md)。
 
 ## 能交给团队什么
 
@@ -55,11 +74,11 @@
 
 ### Windows 发布包
 
-1. 从 [Releases](https://github.com/Incredible-Jian/CutPact/releases/latest) 下载 `CutPact-0.2.0-studio.zip` 并解压到可写目录。预先安装 64 位 Python 3.12 或 3.13，以及包含 ffprobe、libx264 和 AAC 的 FFmpeg，并加入 PATH。主要验证环境为 Python 3.12。
+1. 从 [Releases](https://github.com/Incredible-Jian/CutPact/releases/latest) 下载 `CutPact-0.3.0-studio.zip` 并解压到可写目录。预先安装 64 位 Python 3.12 或 3.13，以及包含 ffprobe、libx264 和 AAC 的 FFmpeg，并加入 PATH。主要验证环境为 Python 3.12。
 2. 双击 `start-with-speech.cmd` 运行完整体验。首次会安装锁定的依赖，下载并校验约 158 MiB 的 SenseVoiceSmall 压缩包。仅需画面检查可用 `start.cmd`，口播相关项会提示证据不足。首次联网安装完成后，核心分析可离线运行。大文件下载受限时可以[离线安装语音模型](docs/OPERATIONS.md#offline-model)。
 3. 打开 [本机工作台](http://127.0.0.1:8793)，右上角点击「开始审片」，设置管理员，无默认密码。新建项目 → 填入样例 → 解析要求 → 逐项检查并确认 → 依次提交 `examples/yuzu-v1.mp4` 至 `yuzu-v3.mp4`。每次分析完成后再加下一版。
 
-只想看交接效果，可直接[下载 V1 的离线审阅包](https://github.com/Incredible-Jian/CutPact/releases/download/v0.2.0/CutPact-0.2.0-sample-review.zip)，解压打开 `index.html`。不含原片和客户数据。
+只想看交接效果，可直接[下载 V1 的离线审阅包](https://github.com/Incredible-Jian/CutPact/releases/download/v0.3.0/CutPact-0.3.0-sample-review.zip)，解压打开 `index.html`。不含原片和客户数据。
 
 **发布包内置前端，无需 Node 或付费模型密钥。** 请留出足够的磁盘空间。启动器只写入本项目的 `.runtime`、`.data`、`models` 等本地目录。源代码 ZIP 不含编译后的页面。
 
@@ -99,6 +118,17 @@ Docker Compose、反向代理、离线模型、备份和故障恢复参见[运�
 
 </details>
 
+## 浏览器里能看见和听见多少
+
+- **短贴片。** [WebFlash 首轮](research/WEBFLASH.md)用 72 支独立生成的短片，每种策略每片限 10 次 OCR。48 个目标中，等间隔定位到 21 个，普通快检定位到 30 个。只闪一帧的 8 个目标，普通快检仅定位到 1 个。[第二轮](research/WEBFLASH_2.md)换一批 72 支片，普通模式定位到 27/48，逐帧浏览 34/48。仅出现 1–2 帧的目标从 3/16 到 11/16，仍有两支片只有普通模式找到了。
+- **口播。** [普通话合成小测](research/BROWSER_SPEECH.md)包含 54 段短句。量化前后各读对 41/48 组金额和 10/12 个否定线索。两者都曾把“十九点九元”听成“九点九元”。金额请点击原声复核。
+
+[![逐帧复查第 027 支实验片，普通抽查跳过了只出现一帧的“售价 29 元”，逐帧模式在 2.938 秒读到了它。](docs/images/webflash.png)](https://incredible-jian.github.io/CutPact/webflash/#027)
+
+[复查第 027 支 · 一帧的价签](https://incredible-jian.github.io/CutPact/webflash/#027)　·　[看第 002 支反例](https://incredible-jian.github.io/CutPact/webflash/#002)　·　[打包下载全部 72 支实测片与离线查看器](https://github.com/Incredible-Jian/CutPact/releases/download/v0.3.0/CutPact-0.3.0-webflash2.zip)
+
+实验数据由程序生成，没有使用客户片。两种产品的推理引擎、输入分布、OCR 预算都不同，下面的团队版结果单独计算。
+
 ## 为什么要专门研究选帧
 
 一条短片可能有数百帧，错误价格只闪一瞬。在第一批低难度片上，旧策略看起来很好。换成小字和快速切换的 60 支难例后，旧策略只定位到 10/40 个目标。复盘发现这 30 次漏检都出在取帧阶段。于是增加逐帧低清扫描，寻找短时出现的局部笔画变化，再用新一批数据验证。
@@ -137,6 +167,7 @@ npm --prefix web test
 
 | 想了解的部分 | 从这里开始 |
 |---|---|
+| 本机快检 | [取帧和回查](web/src/quick/analyze.ts) · [本地推理](web/src/quick/engine.worker.ts) · [证据判定](web/src/quick/verdict.ts) · [快检回归](web/quick-tests/review.spec.ts) |
 | 有限预算的二次取证 | [LangGraph 图](cutpact/agent.py) · [笔画变化](cutpact/vision.py) · [媒体工具](cutpact/media.py) |
 | 原句约束和判定边界 | [商单解析](cutpact/brief.py) · [结构与标识](cutpact/schema.py) · [判定及版本差异](cutpact/verdict.py) |
 | 人工审批、异步任务和导出 | [路由](cutpact/api.py) · [任务处理](cutpact/worker.py) · [补查与重开](cutpact/supplements.py) · [审阅包](cutpact/reports.py) |
@@ -146,6 +177,6 @@ npm --prefix web test
 
 ## 使用边界
 
-只核对项目中确认的文字与技术要求。中文识别会受口音、字号、压缩、旋转、转场和背景干扰影响。没有安装语音模型就不能证明口播内容。系统没有验证商品事实、法规或平台投放资格。源片代理会转换为 24 fps，极短事件可能在转码时丢失。高风险场景请逐帧核对原文件。
+只核对项目中确认的文字与技术要求。中文识别会受口音、字号、压缩、旋转、转场和背景干扰影响。没有安装语音模型就不能证明口播内容。系统没有验证商品事实、法规或平台投放资格。团队版源片代理会转换为 24 fps，极短事件可能在转码时丢失。高风险场景请逐帧核对原文件。
 
 本项目公开源码用于查看与评估。第三方模型、依赖、代码授权和素材说明见 [RIGHTS.md](RIGHTS.md)。请勿向公开问题区上传客户视频、凭据或日志原件。

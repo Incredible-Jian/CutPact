@@ -1,0 +1,52 @@
+name: 使用反馈 · Review feedback
+description: 记录审片时遇到的困难，帮我们改进下一版
+title: "[试用反馈] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这里的内容会公开。请用虚构的价格和文案说明情况，不要附上客户视频、截图、品牌商单、审核包或账号信息。涉及安全问题请查看 [私密报告说明](https://github.com/Incredible-Jian/CutPact/blob/main/SECURITY.md)。
+  - type: dropdown
+    id: edition
+    attributes:
+      label: 使用了哪种方式？
+      options:
+        - 网页本机快检
+        - 下载离线快检
+        - 三版样片或选帧实验室
+        - 自托管团队工作台
+        - 离线试点工具
+    validations:
+      required: true
+  - type: dropdown
+    id: goal
+    attributes:
+      label: 希望解决什么问题？
+      options:
+        - 把商单变成可核对的要求
+        - 核对金额与口播
+        - 找短时贴片或漏掉的文字
+        - 确认改版有没有引入新问题
+        - 把结果交给剪辑或审核同事
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: expectation
+    attributes:
+      label: 哪一步让你停了下来？现在会怎么做？
+      placeholder: 例如原价 99、券后 69 同时出现，想单独复核优惠条件。现在需要在时间轴上手工打点。
+    validations:
+      required: true
+  - type: textarea
+    id: success
+    attributes:
+      label: 怎样才算帮到你？
+      description: 可以说说希望少做哪一步，或仍然担心哪种漏检。不要写任何可识别客户的信息。
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: 发布前检查
+      options:
+        - label: 我已移除真实素材、敏感文案、凭据和个人信息。
+          required: true

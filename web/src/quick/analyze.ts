@@ -166,6 +166,7 @@ export async function analyze(
   captions: Cue[],
   signal: AbortSignal,
   update: Update,
+  restoredTimes: number[] = [],
 ): Promise<Session> {
   const started = performance.now()
   return withEngine(clip, signal, update, async (engine, media) => {
@@ -229,8 +230,14 @@ export async function analyze(
       update({
         label: second ? '根据首轮结果补查' : '核对画面文字',
         detail:
-          reason + ' · ' + (clip.poster ? '图片' : timeOf(time)) + ' · ' + (frames.length + 1) + ' / ' + total,
-        value: 0.52 + (0.47 * frames.length) / total,
+          reason +
+          ' · ' +
+          (clip.poster ? '图片' : timeOf(time)) +
+          ' · ' +
+          (frames.length + 1) +
+          ' / ' +
+          (total + restoredTimes.length),
+        value: 0.52 + (0.47 * frames.length) / (total + restoredTimes.length),
       })
       await seek(media, time, signal)
       const reading = await engine.read(full.draw(media))
@@ -239,6 +246,11 @@ export async function analyze(
     for (const item of first) await read(item.time, item.reason, false)
     for (const item of revisit(ranked, total, first, frames, cues, spec, duration))
       await read(item.time, item.reason, true)
+    if (!clip.poster)
+      for (const t of restoredTimes.slice(0, 8)) {
+        if (t >= 0 && t < duration && !frames.some((f) => Math.abs(f.time - t) < 0.001))
+          await read(t, '手动补查', true)
+      }
     signal.throwIfAborted()
     frames.sort((a, b) => a.time - b.time)
     if (frames.some((f) => f.limited)) warnings.push('部分画面文字密集，每帧最多检查 22 个文字区域。')

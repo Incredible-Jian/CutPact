@@ -6,6 +6,7 @@ import {
   Check,
   ChevronDown,
   CirclePlay,
+  Download,
   FileVideo2,
   Frame,
   MonitorPlay,
@@ -258,10 +259,23 @@ export function Landing({
               </span>
             </p>
           </div>
-          <button className="qc-privacy" onClick={openPrivacy}>
-            <ShieldCheck size={16} />
-            免登录，素材在本机处理 <ArrowUpRight size={13} />
-          </button>
+          <div className="qc-access">
+            <button className="qc-privacy" onClick={openPrivacy}>
+              <ShieldCheck size={16} />
+              免登录，素材在本机处理 <ArrowUpRight size={13} />
+            </button>
+            {!portable && (
+              <a
+                className="qc-privacy"
+                href={repo + '/releases/download/v0.3.0/CutPact-0.3.0-portable.zip'}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Download size={15} />
+                下载离线版
+              </a>
+            )}
+          </div>
         </section>
         <Example />
       </div>
@@ -291,6 +305,15 @@ export function Landing({
       <section className="qc-faq">
         <div>
           <h2>使用前，你可能想知道</h2>
+          <a href={repo + '/blob/main/docs/BROWSER.md'} target="_blank" rel="noreferrer">
+            使用指南与示例商单 <ArrowUpRight size={15} />
+          </a>
+          {!portable && (
+            <a href="https://incredible-jian.github.io/CutPact/webflash/#027" target="_blank" rel="noreferrer">
+              一帧的字能找到吗？
+              <ArrowRight size={15} />
+            </a>
+          )}
           {!portable && (
             <a href="#demo=v1">
               看团队版的三轮改稿 <ArrowRight size={15} />
@@ -326,6 +349,15 @@ export function Landing({
             </summary>
             <p>
               不能。快检通过抽帧寻找线索，细字、花字、极短贴片和变形文字可能漏掉。背景音乐、口音和品牌谐音可能导致转写错误。对金额、否定词和优惠条件，请始终看原片、听原声。工具不提供合规认证。
+            </p>
+          </details>
+          <details>
+            <summary>
+              同一版还没审完，明天能接着看吗？
+              <ChevronDown size={17} />
+            </summary>
+            <p>
+              在「导出清单」里保存本版草稿。下次选回原文件，点「打开本版草稿」，核对后重新识别。给剪辑师看修改意见请用报告。收到新版本时，请导入上版复查单。
             </p>
           </details>
           <details>

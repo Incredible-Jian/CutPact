@@ -1,6 +1,6 @@
 {
   "name": "cutpact-web",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,7 +10,9 @@
     "showcase": "tsc --noEmit && vite build --mode showcase --outDir showcase-dist",
     "offline": "tsc --noEmit && vite build --mode offline --outDir offline-dist",
     "portable": "tsc --noEmit && vite build --mode portable --outDir portable-dist",
-    "test": "playwright test"
+    "test": "playwright test",
+    "test:logic": "node --test quick-unit.test.cjs",
+    "test:quick": "playwright test -c quick.config.ts"
   },
   "dependencies": {
     "clsx": "2.1.1",

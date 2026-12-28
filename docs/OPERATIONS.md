@@ -4,13 +4,15 @@
 
 ## 1 · Windows 发布包
 
-1. 从 [Releases](https://github.com/Incredible-Jian/CutPact/releases/latest) 同时下载工作台 ZIP 与 `SHA256SUMS.txt`。用 `Get-FileHash .\CutPact-0.2.0-studio.zip -Algorithm SHA256` 比对摘要。校验文件与 ZIP 来自同一发布渠道，核对能发现下载损坏，不能代替签名。
+1. 从 [Releases](https://github.com/Incredible-Jian/CutPact/releases/latest) 同时下载工作台 ZIP 与 `SHA256SUMS.txt`。用 `Get-FileHash .\CutPact-0.3.0-studio.zip -Algorithm SHA256` 比对摘要。校验文件与 ZIP 来自同一发布渠道，核对能发现下载损坏，不能代替签名。
 2. 将 ZIP 完整解压到本机可写目录。使用 64 位 Python 3.12，确保 `py -3.12 -V`、`ffmpeg -version` 和 `ffprobe -version` 可运行。FFmpeg 需包含 libx264、AAC 编码器。安装工具后请重新打开终端以加载 PATH。
 3. 双击 `start-with-speech.cmd` 或运行 `py -3.12 launch.py --speech`。只需画面检查可双击 `start.cmd`。依据锁文件安装至独立的 `.runtime`。首次准备需能访问 Python 包源，可选 ASR 另从上游下载并校验。启动时的诊断不会上传使用记录。
 4. 访问 [127.0.0.1:8793](http://127.0.0.1:8793)，点击「开始审片」。首次需创建管理员，密码至少 12 位。不要多人共用账号。安装器不提供默认账号。多人共用的主机首次启动之前请设置随机 `CUTPACT_SETUP_CODE`，并将值保存在私有密码管理器。
 5. 关闭服务请在启动窗口按 Ctrl+C。保留 `.data` 以及已有模型。升级前停止进程并做快照，解压到新目录后用恢复命令接入副本，同时保留原目录以便回退。
 
 只验证安装可执行 `py -3.12 launch.py --prepare` 或 `start-with-speech.cmd --prepare`。加入 `--speech` 可同时准备口播引擎，`--no-browser` 可关闭自动开页。首次安装结束后，原生发布包中的 Python 管理命令应使用 `.\.runtime\Scripts\python.exe`。后文用 `python` 表示已安装项目依赖的解释器。源码方式另需 Node.js 22.12+，见[开发说明](../CONTRIBUTING.md)。
+
+**从 0.2 升到 0.3**　团队版数据库结构版本仍为 2。停止旧进程，备份并在新目录演练恢复。网页快检不会连接团队数据库。草稿、复查单与导出的人工意见需单独保管。
 
 **从 0.1 升到 0.2**　先按第 6 节停止服务并备份。用 0.2 的恢复工具把旧快照还原到新目录，指向副本首次启动会自动把数据库从版本 1 升到 2，新增补查表。旧审阅不变。回退请启动旧程序并指向保留的旧数据，切勿让旧版打开升级后的库。切换后新增的记录不会自动同步回旧副本。
 

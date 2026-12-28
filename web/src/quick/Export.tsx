@@ -1,25 +1,32 @@
 import { useState } from 'react'
-import { FileOutput } from 'lucide-react'
+import { FileOutput, Save } from 'lucide-react'
+import { workJSON } from './work'
+import { ErrorLine, Spin } from '../ui'
 import { ticketJSON } from './ticket'
 import { Captions, Check, ClipboardCopy, Download, FileCode2, FileText, LockKeyhole } from 'lucide-react'
 import { Modal } from '../ui'
-import { download, recordJSON, reportHTML, sendText, srt, todo } from './report'
+import { download, recordJSON, reportHTML, sendText, srt, followupCount } from './report'
 import type { RecordSet } from './report'
-export function Export({ data, close }: { data: RecordSet; close: () => void }) {
+export function Export({ data, file, close }: { data: RecordSet; file: File; close: () => void }) {
+  const [saving, save] = useState(false)
+  const [failure, fail] = useState('')
   const [pictures, setPictures] = useState(true)
   const [copied, copy] = useState(0)
-  const task = todo(data)
+  const task = followupCount(data)
   const msg = sendText(data)
   const name = 'CutPact-V' + data.version
   return (
     <Modal
       title="交付复核清单"
       onClose={close}
+      locked={saving}
       hint={
         '列出 ' +
         data.checks.length +
-        ' 项核对，其中 ' +
-        task.length +
+        ' 项核对，' +
+        (data.pins?.length ? data.pins.length + ' 条人工批注，' : '') +
+        '共 ' +
+        task +
         ' 项待跟进。导出文件不包含原片或原文件名。'
       }
     >
@@ -39,22 +46,44 @@ export function Export({ data, close }: { data: RecordSet; close: () => void }) 
           </button>
           <label>
             <input type="checkbox" checked={pictures} onChange={(e) => setPictures(e.target.checked)} />
-            随报告附上命中画面的缩略图
+            随报告附上识别与人工批注的缩略图
           </label>
         </div>
+        <button
+          disabled={saving}
+          onClick={async () => {
+            save(true)
+            fail('')
+            try {
+              download(await workJSON(data, file), name + '-work.json', 'application/json;charset=utf-8')
+            } catch {
+              fail('无法保存草稿。可先导出复核报告，再检查可用内存。')
+            } finally {
+              save(false)
+            }
+          }}
+        >
+          <Save size={20} />
+          <span>
+            <b>{saving ? <Spin text="正在核对原片" /> : '保存本版草稿'}</b>
+            <small>留给自己续审。含意见、批注和原片指纹，不含截图或字幕正文</small>
+          </span>
+          <Download size={17} />
+        </button>
+        {failure && <ErrorLine text={failure} />}
         <button
           onClick={() => download(ticketJSON(data), name + '-recheck.json', 'application/json;charset=utf-8')}
         >
           <FileOutput size={20} />
           <span>
             <b>保存下次复查单</b>
-            <small>下次选好新版素材后导入。只含规则、提示状态及哪些项要求修改</small>
+            <small>下次导入要求和提示状态，不含复核意见与画面批注</small>
           </span>
           <Download size={17} />
         </button>
         {!data.session.poster && (
           <button
-            disabled={!task.length}
+            disabled={!task}
             onClick={() =>
               download('\ufeff' + srt(data), name + '-changes.srt', 'application/x-subrip;charset=utf-8')
             }
@@ -62,7 +91,7 @@ export function Export({ data, close }: { data: RecordSet; close: () => void }) 
             <Captions size={20} />
             <span>
               <b>剪辑标记 · SRT</b>
-              <small>{task.length ? '只标注待跟进的时间点，放在单独的参考轨' : '当前没有待跟进的时间点'}</small>
+              <small>{task ? '只标注待跟进的时间点，放在单独的参考轨' : '当前没有待跟进的时间点'}</small>
             </span>
             <Download size={17} />
           </button>
@@ -73,7 +102,7 @@ export function Export({ data, close }: { data: RecordSet; close: () => void }) 
           <FileCode2 size={20} />
           <span>
             <b>检查数据 · JSON</b>
-            <small>要求、画面文字、转写和复核意见，不含截图</small>
+            <small>要求、画面文字、转写、复核意见与批注坐标，不含截图</small>
           </span>
           <Download size={17} />
         </button>

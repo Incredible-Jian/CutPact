@@ -1,7 +1,7 @@
 """Build a precompiled studio and a standalone, verifiable review sample.
 
 Run the studio and offline web builds on a clean checkout before packaging.
-The only non-Git inputs are the compiled UIs and the sample's decoded frame.
+The optional research archive additionally requires the exact benchmark clips.
 """
 
 from __future__ import annotations
@@ -158,7 +158,14 @@ def sample_report(output: Path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    output = parser.parse_args().output.resolve()
+    parser.add_argument(
+        "--include-portable", action="store_true", help="Also package the offline local checker"
+    )
+    parser.add_argument(
+        "--webflash-clips", type=Path, help="Include the verified WebFlash 2 viewer with evaluated input clips"
+    )
+    args = parser.parse_args()
+    output = args.output.resolve()
     if output.exists():
         raise SystemExit("Choose an unused output directory")
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -171,8 +178,20 @@ def main():
         sample_report(sample)
         archive = write_demo(Path(tmp) / "offline")
         demo = archive.rename(folder / archive.name)
+        items = [studio, sample, demo]
+        if args.include_portable:
+            from scripts.portable_check import write as write_portable
+
+            portable = write_portable(Path(tmp) / "portable")
+            items.append(portable.rename(folder / portable.name))
+        if args.webflash_clips:
+            from scripts.webflash_viewer import build as build_viewer
+
+            evidence = folder / f"{PREFIX}-webflash2.zip"
+            build_viewer(args.webflash_clips, Path(tmp) / "webflash", evidence)
+            items.append(evidence)
         lines = []
-        for p in (studio, sample, demo):
+        for p in items:
             with p.open("rb") as f:
                 lines.append(hashlib.file_digest(f, "sha256").hexdigest() + "  " + p.name + "\n")
         (folder / "SHA256SUMS.txt").write_text("".join(lines), encoding="ascii", newline="\n")

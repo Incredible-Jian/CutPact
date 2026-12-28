@@ -133,6 +133,13 @@ test('browser reads a selected video, permits manual review and exports safe del
   await p.locator('.qc-search-list button').first().click()
   await expect(p.locator('.qc-box')).toBeVisible()
   await btn(p, '请修改').click()
+  await p.waitForFunction(() => !(document.querySelector('.qc-canvas video') as HTMLVideoElement).seeking)
+  const notedAt = await video.evaluate((v: HTMLVideoElement) => v.currentTime)
+  await btn(p, '给画面加批注').click()
+  await p.locator('.qc-pin-target').click({ position: { x: 35, y: 66 } })
+  await p.getByLabel('给剪辑师的批注').fill('请挪开右侧的贴片')
+  await btn(p, '保存批注').click()
+  await expect(p.locator('.qc-pin-jump')).toContainText('请挪开右侧的贴片')
   const note = '请统一价格 <img src=x onerror=alert(1)>'
   await p.getByLabel('复核意见').fill(note)
   await btn(p, '导出清单').click()
@@ -152,7 +159,9 @@ test('browser reads a selected video, permits manual review and exports safe del
       })(),
     ).href,
   )
-  await expect(page2.locator('article')).toHaveCount(4)
+  await expect(page2.locator('article')).toHaveCount(5)
+  await expect(page2.locator('.point i')).toHaveCount(1)
+  await expect(page2.locator('body')).toContainText('请挪开右侧的贴片')
   expect(
     await page2
       .locator('img')
@@ -167,10 +176,18 @@ test('browser reads a selected video, permits manual review and exports safe del
   const json = JSON.parse(raw)
   expect(json.schema).toBe('cutpact.browser/1')
   expect(json.marks.price.note).toBe(note)
+  expect(json.annotations[0].text).toBe('请挪开右侧的贴片')
+  expect(json.annotations[0].point).toHaveLength(2)
+  expect(json.annotations[0].at).toBeCloseTo(notedAt, 2)
+  expect(raw).not.toContain('base64')
   expect(json.frames.some((f: { reason: string }) => f.reason === '手动补查')).toBeTruthy()
   const srt = await fs.readFile(await dl(p, /剪辑标记/), 'utf8')
   expect(srt).toContain('全网最低')
   expect(srt).toContain('请统一价格')
+  expect(srt).toContain('请挪开右侧的贴片')
+  const ticket = await fs.readFile(await dl(p, /保存下次复查单/), 'utf8')
+  expect(ticket).not.toContain('请挪开右侧的贴片')
+  expect(ticket).not.toContain('base64')
   expect(srt).not.toContain('<img')
   await btn(p, '关闭').click()
   expect(requests.join(' ')).not.toContain(hidden)
@@ -185,6 +202,7 @@ test('browser reads a selected video, permits manual review and exports safe del
   })
   expect(browserData.join(' ')).not.toContain(hidden)
   expect(browserData.join(' ')).not.toContain('请统一价格')
+  expect(browserData.join(' ')).not.toContain('请挪开右侧的贴片')
   await btn(p, '结束本次检查').click()
   await btn(p, '结束并清除').click()
   await expect(p.locator('.qc-home')).toBeVisible()
@@ -298,4 +316,173 @@ test('optional sequential decode scans the 288 displayed samples and preserves t
   await expect(p.locator('.qc-audit')).toContainText('288 个候选时刻')
   await expect(p.locator('.qc-film button')).toHaveCount(14)
   expect(requests.some((x) => x.includes('voice-zh'))).toBeFalsy()
+})
+test('a corrupted model is rejected before OCR, then a clean retry and warm-cache run work', async ({
+  page: p,
+}) => {
+  test.skip(portable, 'The standalone file has no network model requests.')
+  const path = '**/engine/rec-v4.bin'
+  let attempts = 0
+  await p.context().route(path, async (route) => {
+    attempts++
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/octet-stream',
+      body: Buffer.from('invalid checkpoint'),
+    })
+  })
+  await field(p).setInputFiles(image)
+  await p.getByLabel('约定到手价', { exact: false }).fill('39')
+  await btn(p, '开始本机检查').click()
+  await expect(p.getByRole('alert')).toContainText('校验失败', { timeout: 65000 })
+  await expect(p.locator('.qc-work')).toHaveCount(0)
+  expect(attempts).toBe(1)
+  await p.context().unroute(path)
+  await btn(p, '重试本机检查').click()
+  await ready(p)
+  await expect(p.locator('.qc-check.attention')).toContainText('59 元')
+  await btn(p, '检查设置').click()
+  const unexpected: string[] = []
+  await p.context().route('**/engine/**', async (r) => {
+    unexpected.push(r.request().url())
+    await r.abort()
+  })
+  await btn(p, '开始本机检查').click()
+  await ready(p)
+  expect(unexpected).toEqual([])
+})
+
+test('signed-off text remains a review aid when speech weights are unavailable', async ({ page: p }) => {
+  test.skip(portable, 'The portable voice model is embedded.')
+  await p.context().route('**/engine/voice-zh-q8.bin', (r) => r.fulfill({ status: 503, body: '' }))
+  await field(p).setInputFiles(file)
+  await p.getByLabel('约定到手价', { exact: false }).fill('39')
+  const srt = '1\n00:00:04,150 --> 00:00:06,460\n六罐装，三十九元。\n'
+  await p
+    .locator('input[aria-label="导入字幕文件"]')
+    .setInputFiles({ name: 'review.srt', mimeType: 'text/plain', buffer: Buffer.from(srt) })
+  await expect(p.locator('.qc-subtitle')).toContainText('已读入 1 条')
+  await btn(p, '开始本机检查').click()
+  await ready(p)
+  await expect(p.locator('.qc-warnings')).toContainText('口播未核对')
+  await expect(p.locator('.qc-check-top').first()).toContainText('画面 59 元，字幕 39 元')
+  await expect(p.locator('.qc-heading')).toContainText('0 段口播 · 1 条字幕')
+  await btn(p, '导出清单').click()
+  const report = await fs.readFile(await dl(p, /下载复核报告/), 'utf8')
+  expect(report).toContain('口播未核对')
+  expect(report).toContain('字幕 39 元')
+})
+
+test('a disabling signal for WebCodecs triggers an explicit fallback, not an invented dense result', async ({
+  page: p,
+}) => {
+  test.skip(portable, 'The online build loads the optional decoder in a separate chunk.')
+  await p.context().route('**/assets/sequential-*.js', (r) =>
+    r.fulfill({
+      status: 200,
+      contentType: 'application/javascript',
+      body: 'export async function sequential(){throw Error("unavailable")}',
+    }),
+  )
+  await field(p).setInputFiles(file)
+  await p.getByRole('checkbox', { name: /逐帧寻找贴片/ }).check()
+  await p.getByRole('checkbox', { name: /识别普通话口播/ }).uncheck()
+  await btn(p, '开始本机检查').click()
+  await ready(p)
+  await expect(p.locator('.qc-warnings')).toContainText('已改用较密的时间点抽查')
+  await p.locator('.qc-audit summary').click()
+  await expect(p.locator('.qc-audit')).toContainText('已退回密集时间点扫描')
+  await expect(p.locator('.qc-audit')).not.toContainText('已按时间戳逐帧浏览变化')
+})
+test('a cover accepts a keyboard pin and mobile edits, without attaching it to automatic checks', async ({
+  page: p,
+}) => {
+  await field(p).setInputFiles(image)
+  await p.getByLabel('约定到手价', { exact: false }).fill('59')
+  await btn(p, '开始本机检查').click()
+  await ready(p)
+  const before = await p.locator('.qc-check-top').allInnerTexts()
+  await btn(p, '给画面加批注').click()
+  const dialog = p.getByRole('dialog')
+  await expect(dialog).toContainText('封面')
+  await expect(btn(p, '保存批注')).toBeDisabled()
+  const target = btn(p, '点选画面位置，方向键可微调')
+  await target.press('Enter')
+  await target.press('ArrowLeft')
+  await target.press('ArrowDown')
+  await expect(dialog).toContainText('横向 49% · 纵向 51%')
+  await p.getByLabel('给剪辑师的批注').fill('把片名字号放大一档')
+  if (!portable) await axe(p)
+  await btn(p, '保存批注').click()
+  await expect(p.locator('.qc-pin-jump')).toHaveCount(1)
+  await layout(p)
+  await p.setViewportSize({ width: 320, height: 740 })
+  await p.locator('.qc-pin-jump').click()
+  await btn(p, '清除位置').click()
+  await p.getByLabel('给剪辑师的批注').fill('这段修改应该被放弃')
+  await p.keyboard.press('Escape')
+  await btn(p, '放弃修改').click()
+  await expect(p.locator('.qc-pin-jump')).toContainText('把片名字号放大一档')
+  await p.locator('.qc-pin-jump').click()
+  await expect(dialog).toContainText('横向 49% · 纵向 51%')
+  await btn(p, '删除').click()
+  await btn(p, '确认删除').click()
+  await expect(p.locator('.qc-pin-jump')).toHaveCount(0)
+  expect(await p.locator('.qc-check-top').allInnerTexts()).toEqual(before)
+})
+test('resume a private local file after reload and reject a different cover before any OCR', async ({
+  page: p,
+}) => {
+  const original = await fs.readFile(image)
+  await field(p).setInputFiles({ name: 'private-cover.jpg', mimeType: 'image/jpeg', buffer: original })
+  await p.getByLabel('约定到手价', { exact: false }).fill('39')
+  await btn(p, '开始本机检查').click()
+  await ready(p)
+  await btn(p, '请修改').click()
+  await p.getByLabel('复核意见').fill('原片第 1 版待改')
+  await btn(p, '给画面加批注').click()
+  await btn(p, '点选画面位置，方向键可微调').press('Enter')
+  await p.getByLabel('给剪辑师的批注').fill('不要裁掉柚子')
+  await btn(p, '保存批注').click()
+  await btn(p, '导出清单').click()
+  const pathToWork = await dl(p, /保存本版草稿/)
+  const contents = await fs.readFile(pathToWork, 'utf8')
+  expect(contents).not.toContain('private-cover.jpg')
+  expect(contents).not.toContain('data:image/')
+  expect(contents).not.toContain('到手价59元')
+  expect(contents).toContain('不要裁掉柚子')
+  expect(JSON.parse(contents).source.sha256).toMatch(/^[a-f0-9]{64}$/)
+  const second = await p.context().newPage()
+  await go(second)
+  const setDraft = async () =>
+    second
+      .getByLabel('从本机打开工作草稿')
+      .setInputFiles({
+        name: 'CutPact-V1-work.json',
+        mimeType: 'application/json',
+        buffer: Buffer.from(contents),
+      })
+  const different = path.resolve('public/showcase/v1/f00181.jpg')
+  await field(second).setInputFiles({
+    name: 'private-cover.jpg',
+    mimeType: 'image/jpeg',
+    buffer: await fs.readFile(different),
+  })
+  await setDraft()
+  await expect(second.getByText(/素材与草稿不匹配/)).toBeVisible()
+  await btn(second, '重新选择').click()
+  await field(second).setInputFiles({ name: 'renamed.jpg', mimeType: 'image/jpeg', buffer: original })
+  await setDraft()
+  await expect(second.getByRole('dialog')).toContainText('1 条批注')
+  await btn(second, '使用这份草稿').click()
+  await btn(second, '重新识别并恢复').click()
+  await ready(second)
+  await expect(second.locator('.qc-check-top').first()).toContainText('请修改')
+  await expect(second.getByLabel('复核意见')).toHaveValue('原片第 1 版待改')
+  await expect(second.locator('.qc-pin-jump')).toContainText('不要裁掉柚子')
+  await expect(second.locator('.qc-warnings')).toContainText('已重新识别')
+  await second.locator('.qc-pin-jump').click()
+  await expect(second.locator('.qc-pin-target img')).toHaveAttribute('src', /^data:image\/jpeg/)
+  await expect(second.locator('.qc-pin-help')).toContainText('横向 50%')
+  await second.close()
 })

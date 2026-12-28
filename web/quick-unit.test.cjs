@@ -3,7 +3,7 @@ const assert = require('node:assert/strict')
 const esbuild = require('esbuild')
 const { outputFiles } = esbuild.buildSync({
   stdin: {
-    contents: ['money', 'media', 'planner', 'verdict', 'report', 'ticket', 'brief']
+    contents: ['money', 'media', 'planner', 'verdict', 'report', 'ticket', 'brief', 'work']
       .map((n) => "export * from './src/quick/" + n + "'")
       .join('\n'),
     resolveDir: __dirname,
@@ -304,4 +304,141 @@ test('pasted suggestions keep source phrases and refuse unsupported or contradic
   assert.throws(() => q.draftBrief('文字\n'.repeat(41), false))
   assert.equal(q.draftBrief('片头出现“品牌”', true)[0].field, undefined)
   assert.equal(q.draftBrief('画面出现“夏日特供”', false)[0].field, 'required')
+})
+test('timecoded human annotations stay distinct from OCR and never leak pictures into rechecks or data', () => {
+  const session = sample('39元')
+  const checks = run(session)
+  const pins = [
+    {
+      id: 2,
+      at: 3.405,
+      text: 'Logo 向左移 <svg onload=alert(1)> {\\i1}',
+      thumb: frame('').thumb,
+      point: [0.23, 0.98],
+    },
+    { id: 1, at: 0.005, text: '留白', thumb: frame('').thumb },
+    { id: 3, at: 3.45, text: '这两句放慢一点', thumb: frame('').thumb },
+  ]
+  const r = {
+    session,
+    checks,
+    marks: { price: { decision: 'dismiss', note: '' } },
+    version: 1,
+    change: [],
+    pins,
+  }
+  assert.equal(q.followupCount(r), 3)
+  assert.equal(q.todo(r).length, 0)
+  const html = q.reportHTML(r, true),
+    lite = q.reportHTML(r, false)
+  assert.match(html, /人工批注 · 仅本版/)
+  assert.match(html, /left:23%;top:98%/)
+  assert.match(html, /&lt;svg/)
+  assert.ok(!html.includes('<svg'))
+  assert.ok(!lite.includes('data:image'))
+  assert.ok(lite.includes('位置从左 23%，从上 98%'))
+  const plain = q.sendText(r)
+  assert.ok(plain.indexOf('留白') < plain.indexOf('向左移'))
+  assert.equal(plain.match(/人工批注/g).length, 3)
+  const srt = q.srt(r)
+  assert.equal(srt.match(/ --> /g).length, 2)
+  assert.ok(!srt.includes('<svg') && !srt.includes('{'))
+  assert.match(srt, /00:00:00,000 -->/)
+  assert.match(srt, /人工批注】位置从左 23%/)
+  const data = q.recordJSON(r)
+  assert.equal(JSON.parse(data).annotations.length, 3)
+  assert.deepEqual(JSON.parse(data).annotations[0].point, [0.23, 0.98])
+  assert.ok(!data.includes('base64'))
+  const ticket = q.ticketJSON(r)
+  assert.ok(!ticket.includes('留白') && !ticket.includes('annotations') && !ticket.includes('base64'))
+  assert.equal(q.srt({ ...r, session: { ...session, poster: true } }), '')
+})
+test('long cuts keep flash candidates close to intro and outro anchors at a fixed OCR cap', () => {
+  for (const duration of [30, 60, 90])
+    for (const dense of [false, true]) {
+      const times = q.slots(duration, dense)
+      const near = times.findIndex((t) => t - times[0] > 0.65)
+      const far = times.length - 1 - near
+      const data = times.map((time, i) => ({
+        time,
+        edges: new Uint8Array(256).fill(i === near || i === far ? 86 : 2),
+      }))
+      const scored = q.rank(data),
+        limit = q.budget(duration, dense)
+      const first = q.plan(scored, Math.ceil(0.76 * limit), [])
+      assert.ok(first.some((x) => x.index === near && x.reason === '短时贴片'))
+      assert.ok(first.some((x) => x.index === far && x.reason === '短时贴片'))
+      const all = first.concat(q.revisit(scored, limit, first, [], [], q.demoBrief, duration))
+      assert.equal(all.length, limit)
+      assert.equal(new Set(all.map((x) => x.index)).size, limit)
+    }
+})
+test('a private working copy binds to file contents, reruns decisions and rejects modified records', async () => {
+  const file = new Blob(['fake-image-1'])
+  const clip = { duration: 12, poster: false, file }
+  const job = sample('59元')
+  const checks = run(job)
+  const data = {
+    session: job,
+    version: 3,
+    change: [],
+    checks,
+    marks: { price: { decision: 'fix', note: '价签需要修改' } },
+    pins: [{ id: 2, at: 1.01, thumb: 'data:image/jpeg;base64,QQ==', text: '请右移', point: [0.125, 0.39] }],
+  }
+  const json = await q.workJSON(data, file),
+    content = JSON.parse(json)
+  const blob = (data) => new Blob([JSON.stringify(data)])
+  const work = await q.readWork(blob(content), clip)
+  assert.equal(work.annotations.length, 1)
+  assert.equal(work.ticket.prior.version, 3)
+  assert.ok(!json.includes('59元') && !json.includes('thumb') && !json.includes('fake-image-1'))
+  assert.ok(!json.includes('data:image/'))
+  assert.equal((await q.restoreMarks(work, job, checks)).marks.price.decision, 'fix')
+  const edited = sample('39元')
+  const restored = await q.restoreMarks(work, edited, run(edited))
+  assert.equal(restored.marks.price.decision, 'pending')
+  assert.equal(restored.marks.price.note, '价签需要修改')
+  assert.ok(restored.warnings.some((w) => w.includes('重新判断')))
+  await assert.rejects(
+    q.readWork(blob(content), { ...clip, file: new Blob(['fake-image-2']) }),
+    /素材与草稿不匹配/,
+  )
+  for (const change of [
+    (obj) => (obj.annotations[0].point = [1, -0.5]),
+    (obj) => (obj.annotations[0].point = ['1', true]),
+    (obj) => (obj.annotations[0].at = 12.9),
+    (obj) => (obj.annotations[0].text = 'x'.repeat(241)),
+    (obj) => (obj.marks[0].id = '__proto__'),
+    (obj) => (obj.marks[0].decision = 'sent'),
+    (obj) => obj.marks.push(obj.marks[0]),
+    (obj) => (obj.extra = [1, 1]),
+    (obj) => (obj.extra = Array.from({ length: 9 }, (_, i) => i)),
+    (obj) => (obj.subtitles = 'no'),
+    (obj) => (obj.ticket.spec.price = '-2.4'),
+    (obj) => (obj.source.sha256 = 'abc'),
+    (obj) => (obj.schema = 'cutpact.recheck/1'),
+  ]) {
+    const variant = structuredClone(content)
+    change(variant)
+    await assert.rejects(q.readWork(blob(variant), clip))
+  }
+  await assert.rejects(q.readWork(new Blob([' '.repeat(262145)]), clip), /256 KB/)
+  const captioned = {
+    ...job,
+    cues: [{ text: '字幕应当另外提供', start: 1, end: 2, source: 'captions', score: null }],
+  }
+  const saved = await q.workJSON({ ...data, session: captioned }, file)
+  assert.ok(!saved.includes('字幕应当另外提供'))
+  const attached = await q.readWork(new Blob([saved]), clip)
+  assert.equal((await q.restoreMarks(attached, job, checks)).marks.price.decision, 'pending')
+})
+test('a price conflict first noticed in a revision must be counted even if no price was originally requested', () => {
+  const noPrice = { ...q.emptyBrief, price: '', forbidden: '全网最低', voice: false }
+  const prior = run(sample('品牌主图', { spec: noPrice }))
+  const now = run(sample('价格59元 价格39元', { spec: noPrice }))
+  assert.deepEqual(
+    q.difference(prior, now).fresh.map((c) => c.id),
+    ['price'],
+  )
 })

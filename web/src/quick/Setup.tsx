@@ -39,7 +39,11 @@ import { BriefFields } from './BriefFields'
 import type { Ticket, Prior } from './ticket'
 import { ImportTicket } from './ImportTicket'
 import { Paste } from './Paste'
+import { Resume } from './Resume'
+import type { Work } from './work'
 type Inputs = {
+  work?: Work
+  loadWork: (work?: Work) => void
   existing: boolean
   prior?: Prior
   loadTicket: (data?: Ticket) => void
@@ -71,6 +75,8 @@ export function Setup({
   revision,
   demo,
   existing,
+  work,
+  loadWork,
   prior,
   loadTicket,
   cache,
@@ -136,11 +142,24 @@ export function Setup({
           </div>
         </section>
         <section className="qc-setting">
+          {!existing && work && (
+            <div className="qc-ticket-loaded">
+              <span>
+                已核对第 {work.ticket.prior.version} 版草稿。{work.subtitles ? '请选回原字幕。' : ''}
+                将重新识别并恢复批注。
+              </span>
+              <button className="quiet" onClick={() => loadWork()}>
+                取消恢复
+              </button>
+            </div>
+          )}
           {!existing &&
+            !work &&
             (!revision ? (
               <div className="qc-brief-tools">
                 <Paste poster={clip.poster} brief={brief} apply={change} />
                 <ImportTicket poster={clip.poster} apply={loadTicket} />
+                <Resume key={clip.url} clip={clip} apply={loadWork} />
               </div>
             ) : (
               prior?.imported && (
@@ -154,7 +173,12 @@ export function Setup({
                 </div>
               )
             ))}
-          <BriefFields value={brief} change={change} poster={clip.poster} locked={revision} />
+          <BriefFields
+            value={brief}
+            change={change}
+            poster={clip.poster}
+            locked={revision || (!!work && !existing)}
+          />
           {!clip.poster && (
             <div className="qc-optional">
               <label className="qc-switch">
@@ -167,20 +191,20 @@ export function Setup({
                   type="checkbox"
                   checked={brief.voice}
                   onChange={(e) => change({ ...brief, voice: e.target.checked })}
-                  disabled={revision}
+                  disabled={revision || (!!work && !existing)}
                 />
               </label>
               <label className="qc-switch">
                 <ScanLine size={18} />
                 <span>
                   <strong>逐帧寻找贴片</strong>
-                  <small>逐帧看变化，只识别选中的画面。不支持时退回密集抽查</small>
+                  <small>建议用于闪现价签和小贴片。只读选中帧，不支持时改用密集抽查</small>
                 </span>
                 <input
                   type="checkbox"
                   checked={brief.thorough}
                   onChange={(e) => change({ ...brief, thorough: e.target.checked })}
-                  disabled={revision}
+                  disabled={revision || (!!work && !existing)}
                 />
               </label>
               <div className="qc-subtitle">
@@ -228,7 +252,13 @@ export function Setup({
             {failure && !invalid && <span className="qc-muted">可以调整选项后重试，或更换素材。</span>}
             <button className="btn primary" disabled={busy || reading || !!error || !!invalid} onClick={start}>
               <Clapperboard size={18} />
-              {failure ? '重试本机检查' : revision ? '对比检查' : '开始本机检查'}
+              {failure
+                ? '重试本机检查'
+                : revision
+                  ? '对比检查'
+                  : work && !existing
+                    ? '重新识别并恢复'
+                    : '开始本机检查'}
             </button>
             <p>
               <HardDrive size={14} />

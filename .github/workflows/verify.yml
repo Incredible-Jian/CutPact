@@ -41,10 +41,16 @@ jobs:
           ruff format --check cutpact scripts tests research launch.py
           npm --prefix web run build
           npm --prefix web run showcase
+          python -m scripts.web_models
+          npm --prefix web run test:logic
           python -m scripts.verify_research
           python -m scripts.doctor
           python -m pytest -q -m "not speech"
-      - name: Run the browser and real OCR workflow without downloading speech weights
+      - name: Read real pixels and speech through the public browser checker
+        env:
+          CUTPACT_CHROME: chrome
+        run: npm --prefix web run test:quick
+      - name: Run the studio and real OCR workflow without downloading its speech checkpoint
         working-directory: web
         env:
           CUTPACT_CHROME: chrome
@@ -58,9 +64,17 @@ jobs:
           export CUTPACT_TEST_URL="$(python -c 'from pathlib import Path;print(Path("delivery/offline/CutPact-offline-demo.html").resolve().as_uri())')"
           npm --prefix web test
           node web/check-pilot.cjs
-      - name: Assemble the three release archives and verify their hashes
+      - name: Verify the standalone checker with all network access disabled
+        env:
+          CUTPACT_CHROME: chrome
         run: |
-          python -m scripts.package_release --output delivery/ci
+          npm --prefix web run portable
+          python -m scripts.portable_check
+          export CUTPACT_QUICK_URL="$(python -c 'from pathlib import Path;print(Path("delivery/portable/CutPact.html").resolve().as_uri())')"
+          npm --prefix web run test:quick
+      - name: Assemble the four release archives and verify their hashes
+        run: |
+          python -m scripts.package_release --include-portable --output delivery/ci
           cd delivery/ci
           sha256sum -c SHA256SUMS.txt
   container:

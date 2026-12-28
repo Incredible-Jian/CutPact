@@ -25,8 +25,9 @@ import { Modal, Spin } from '../ui'
 import { timeOf } from './media'
 import { bucket, compact, decision, difference, emptyMark, evidence, sources } from './verdict'
 import type { Check, Citation, Origin } from './verdict'
-import type { Clip, Frame as Photo, Mark, Marks, Session } from './types'
+import type { Clip, Frame as Photo, Mark, Marks, Pin, Session } from './types'
 import { Export } from './Export'
+import { Pinboard } from './Pinboard'
 
 import type { Prior } from './ticket'
 const glyph = { screen: ImageIcon, voice: AudioLines, captions: Subtitles }
@@ -64,6 +65,9 @@ function changeNotes(previous: Prior | undefined, checks: Check[], session: Sess
     previous.hadVoice !== session.cues.some((c) => c.source === 'voice')
   )
     lines.push('两版实际读到的口播或字幕范围不同，不能直接判断已经改好。')
+  if (previous.checks.some((c) => c.id === 'price') && !checks.some((c) => c.id === 'price')) {
+    lines.push('本次没有读到上版的金额线索。请亲自核对，不能据此判断已经改好。')
+  }
   const follow = (previous.manual || [])
     .map((id) => previous.checks.find((row) => row.id === id)?.title)
     .filter(Boolean)
@@ -137,7 +141,10 @@ type Props = {
   session: Session
   checks: Check[]
   marks: Marks
+  version: number
   update: (m: Marks) => void
+  pins: Pin[]
+  setPins: (v: Pin[]) => void
   previous?: Prior
   demo: number
   back: () => void
@@ -152,9 +159,12 @@ type Props = {
 export function Result({
   clip,
   session: r,
+  version,
   checks,
   marks,
   update,
+  pins,
+  setPins,
   previous,
   demo,
   back,
@@ -177,9 +187,8 @@ export function Result({
   const screen = useRef<HTMLElement>(null)
   const clamped = useRef<number | undefined>(undefined)
   const selected = checks.find((c) => c.id === id) || checks[0]
-  const version = (previous?.version || 0) + 1
   const change = changeNotes(previous, checks, r)
-  const data = { session: r, checks, marks, version, change }
+  const data = { session: r, checks, marks, version, change, pins }
   const risks = checks.filter((c) => c.state !== 'observed').length
   const pending = checks.filter(
     (c) => c.state !== 'observed' && (!marks[c.id] || marks[c.id].decision === 'pending'),
@@ -419,6 +428,18 @@ export function Result({
               ))}
             </div>
           )}
+          <Pinboard
+            pins={pins}
+            setPins={setPins}
+            clip={clip}
+            pause={pause}
+            seek={(t) => goTo(t)}
+            getMedia={() =>
+              player.current || screen.current?.querySelector<HTMLImageElement>('.qc-canvas img') || null
+            }
+            notify={notify}
+            disabled={adding || !!dialog}
+          />
           <details className="qc-readings">
             <summary>
               <span>
@@ -553,7 +574,7 @@ export function Result({
       <div className="qc-follow">
         <div>
           <h2>收到改稿了？</h2>
-          <p>沿用本次要求，核对下一版有哪些变化。更换前请导出需要保留的复核意见。</p>
+          <p>沿用本次要求，核对下一版有哪些变化。切换前请保存本版草稿或报告。</p>
         </div>
         <div className="qc-buttons">
           {demo > 0 && demo < 3 && (
@@ -594,7 +615,7 @@ export function Result({
         </p>
       </details>
       {dialog === 'search' && <TextSearch session={r} close={() => show('')} open={browse} />}
-      {dialog === 'export' && <Export data={data} close={() => show('')} />}
+      {dialog === 'export' && <Export data={data} file={clip.file} close={() => show('')} />}
     </main>
   )
 }

@@ -53,6 +53,8 @@ def stage(dest: Path):
     files[WASM] = verified((WEB / "node_modules/onnxruntime-web/dist" / WASM).read_bytes(), WASM_HASH)
     if not (dest / "index.html").is_file():
         raise ValueError("Select an existing frontend build")
+    if dest.resolve() == (WEB / "showcase-dist").resolve():
+        shutil.copyfile(ROOT / "docs/images/social.png", dest / "social.png")
     target = dest / "engine"
     target.mkdir(exist_ok=True)
     for name, data in files.items():
