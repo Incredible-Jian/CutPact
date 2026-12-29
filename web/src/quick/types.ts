@@ -16,7 +16,7 @@ export type EngineJob =
   | { type: 'speech'; pcm: Float32Array; embedded?: Embedded }
 export type EngineResult =
   | { type: 'ready' }
-  | { type: 'progress'; loaded: number; total: number }
+  | { type: 'progress'; loaded: number; total: number; stage?: import('./transfer').LoadStage }
   | { type: 'read'; reading: Reading }
   | { type: 'hearing'; value: number }
   | { type: 'spoken'; cues: Cue[] }

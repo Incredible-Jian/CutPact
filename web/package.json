@@ -11,7 +11,7 @@
     "offline": "tsc --noEmit && vite build --mode offline --outDir offline-dist",
     "portable": "tsc --noEmit && vite build --mode portable --outDir portable-dist",
     "test": "playwright test",
-    "test:logic": "node --test quick-unit.test.cjs",
+    "test:logic": "node --test quick-unit.test.cjs transfer.test.cjs",
     "test:quick": "playwright test -c quick.config.ts"
   },
   "dependencies": {

@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 import * as ort from 'onnxruntime-web/wasm'
 import { transcribe } from './speech'
+import { verifiedAsset, type LoadStage } from './transfer'
 import { VISION, SPEECH, CACHE } from './weights'
 import type { Box, Embedded, EngineJob, EngineResult, Line, Reading } from './types'
 
@@ -35,56 +36,48 @@ async function download(root: string, inputs: readonly Asset[], embedded?: Embed
   const base = new URL(root)
   if (base.origin !== scope.location.origin || !base.pathname.endsWith('/engine/'))
     throw Error('Unexpected engine path')
-  let loaded = 0
   let cache: Cache | undefined
   try {
     cache = await scope.caches?.open(CACHE)
   } catch {
-    // Storage may be disabled even when the Worker is allowed to fetch and verify weights.
+    // Verification also works when persistent browser storage is disabled.
   }
-  async function get([file, bytes, expected]: Asset) {
-    const url = new URL(file, base)
-    const cached = await cache?.match(url).catch(() => undefined)
-    const response =
-      cached ||
-      (await fetch(url, {
-        credentials: 'omit',
-        redirect: 'error',
-        cache: 'no-store',
-        signal: AbortSignal.timeout(150000),
-      }))
-    if (!response.ok || !response.body) {
-      if (cached) await cache?.delete(url).catch(() => false)
-      throw Error(failLoad)
+  const group = new AbortController()
+  const positions = inputs.map(() => 0)
+  const stages: LoadStage[] = []
+  let last = -Infinity
+  const results: Uint8Array[] = []
+  let next = 0
+  // Overlap two transfers. Speech stays deferred until a requested audio track is readable.
+  async function runQueue() {
+    while (next < inputs.length && !group.signal.aborted) {
+      const i = next++
+      results[i] = await verifiedAsset(base, inputs[i], cache, group.signal, (offset, stage) => {
+        if (group.signal.aborted) return
+        positions[i] = offset
+        const change = stages[i] !== stage
+        stages[i] = stage
+        const now = performance.now()
+        if (!change && now - last < 100) return
+        last = now
+        const loaded = positions.reduce((a, b) => a + b, 0)
+        const active = stages.includes('retry')
+          ? 'retry'
+          : stages.includes('resume')
+            ? 'resume'
+            : stages.includes('download')
+              ? 'download'
+              : stage
+        send({ type: 'progress', loaded, total, stage: active })
+      })
     }
-    const stream = response.body.getReader(),
-      data = new Uint8Array(bytes)
-    let offset = 0
-    while (true) {
-      const { value, done } = await stream.read()
-      if (done) break
-      if (offset + value.length > bytes) {
-        await stream.cancel()
-        if (cached) await cache?.delete(url).catch(() => false)
-        throw Error('模型文件超出预期长度，已停止加载。请重试。')
-      }
-      data.set(value, offset)
-      offset += value.length
-      loaded += value.length
-      send({ type: 'progress', loaded, total })
-    }
-    const checksum = await crypto.subtle.digest('SHA-256', data)
-    const sha = Array.from(new Uint8Array(checksum), (v) => v.toString(16).padStart(2, '0')).join('')
-    if (offset !== bytes || sha !== expected) {
-      await cache?.delete(url).catch(() => false)
-      throw Error('模型文件不完整或校验失败。请重新加载引擎。')
-    }
-    if (!cached) await cache?.put(url, new Response(data)).catch(() => undefined)
-    return data
   }
-  const results = []
-  for (const asset of inputs) results.push(await get(asset))
-  return results
+  try {
+    await Promise.all([runQueue(), runQueue()])
+    return results
+  } finally {
+    group.abort()
+  }
 }
 async function hear(pcm: Float32Array, embedded?: Embedded) {
   const [weights, symbols] = await download(engineRoot, SPEECH, embedded)

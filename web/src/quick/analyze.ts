@@ -90,7 +90,18 @@ function createInference(signal: AbortSignal, update: Update) {
           const voice = job.type === 'speech'
           update({
             label: voice ? '准备普通话模型' : '准备画面识别引擎',
-            detail: mb(r.loaded) + ' / ' + mb(r.total) + ' · 校验本机文件',
+            detail:
+              mb(r.loaded) +
+              ' / ' +
+              mb(r.total) +
+              ' · ' +
+              {
+                cache: '读取本机缓存',
+                download: '正在下载，素材留在本机',
+                retry: '网络中断，正在重连',
+                resume: '正在续传模型文件',
+                check: '校验本机文件',
+              }[r.stage || 'check'],
             value: (voice ? 0.18 : 0.015) + (voice ? 0.095 : 0.14) * (r.loaded / r.total),
           })
         } else if (r.type === 'hearing') {

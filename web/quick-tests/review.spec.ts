@@ -19,7 +19,10 @@ async function go(p: Page) {
   await expect(p.locator('.qc-home')).toBeVisible({ timeout: 50000 })
 }
 async function ready(p: Page) {
-  await expect(p.locator('.qc-work, .qc-start [role="alert"]').first()).toBeVisible({ timeout: 120000 })
+  // A cold hosted run includes up to 56.8 MB of model transfers. Keep local CI deadlines tight.
+  await expect(p.locator('.qc-work, .qc-start [role="alert"]').first()).toBeVisible({
+    timeout: url.startsWith('https://') ? 600000 : 120000,
+  })
   const error = p.locator('.qc-start [role="alert"]')
   if (await error.count()) throw Error(await error.innerText())
 }
@@ -209,7 +212,8 @@ test('browser reads a selected video, permits manual review and exports safe del
 })
 
 test('new cut changes a previous decision, then the ending is restored', async ({ page: p }) => {
-  test.setTimeout(280000)
+  // Three full passes (including a cold first use) share this test's wall clock.
+  test.setTimeout(url.startsWith('https://') ? 1000000 : 430000)
   await btn(p, '用样片试试').click()
   await btn(p, '开始本机检查').click()
   await ready(p)
@@ -455,13 +459,11 @@ test('resume a private local file after reload and reject a different cover befo
   const second = await p.context().newPage()
   await go(second)
   const setDraft = async () =>
-    second
-      .getByLabel('从本机打开工作草稿')
-      .setInputFiles({
-        name: 'CutPact-V1-work.json',
-        mimeType: 'application/json',
-        buffer: Buffer.from(contents),
-      })
+    second.getByLabel('从本机打开工作草稿').setInputFiles({
+      name: 'CutPact-V1-work.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(contents),
+    })
   const different = path.resolve('public/showcase/v1/f00181.jpg')
   await field(second).setInputFiles({
     name: 'private-cover.jpg',

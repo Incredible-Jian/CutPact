@@ -49,7 +49,9 @@ jobs:
       - name: Read real pixels and speech through the public browser checker
         env:
           CUTPACT_CHROME: chrome
-        run: npm --prefix web run test:quick
+        run: |
+          npm --prefix web run test:quick
+          node web/check-transfer.cjs
       - name: Run the studio and real OCR workflow without downloading its speech checkpoint
         working-directory: web
         env:
