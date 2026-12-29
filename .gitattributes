@@ -1,0 +1,8 @@
+* -text
+*.bin binary
+*.wasm binary
+*.mp4 binary
+*.png binary
+*.jpg binary
+engine/notices/* -whitespace
+webflash/README.txt whitespace=cr-at-eol
