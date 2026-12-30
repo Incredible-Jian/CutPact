@@ -1,6 +1,6 @@
 # 不上传素材，先做一次发片前快检
 
-[打开快检](https://incredible-jian.github.io/CutPact/) · [下载离线快检](https://github.com/Incredible-Jian/CutPact/releases/download/v0.4.0/CutPact-0.4.0-portable.zip) · [对比团队工作台](ARCHITECTURE.md)
+[打开快检](https://incredible-jian.github.io/CutPact/) · [下载离线快检](https://github.com/Incredible-Jian/CutPact/releases/download/v0.4.1/CutPact-0.4.1-portable.zip) · [对比团队工作台](ARCHITECTURE.md)
 
 剪辑师最后改过一次价签，口播没变。你需要知道具体哪一秒该改，哪些内容仍得回片确认。快检把约定、原声和可见文字放进同一张复核清单。页面关掉后不保存工作区。
 
@@ -13,6 +13,10 @@
 5. 选择「用样片 V2 复查」。两个旧问题不再提示，片尾要求却未读到。再试 V3。三版为虚构场景，确切时间和 OCR 字形会因浏览器和解码器不同而变化。
 
 ![真实浏览器中的画面、口播与修改意见](images/quick-result.png)
+
+## 涉及价格时先检查什么
+
+“39 元”“39 元起”和“运费 39 元”指向不同的约定。商单中的含条件报价不会直接套成全片成交价。画面里的价签可能和会员条件分两行，点开每一条依据，检查适用人群和商品规格。旧工作台用户请复核 v0.4.0 及更早版本中带千位逗号的金额，原项目不会自动重算。[六张可直接检查的价签](../research/PRICE_CHECK.md)
 
 ## 给自己的视频用
 

@@ -44,6 +44,7 @@ jobs:
           python -m scripts.web_models
           npm --prefix web run test:logic
           python -m scripts.verify_research
+          python -m research.pricecheck --check
           python -m scripts.doctor
           python -m pytest -q -m "not speech"
       - name: Read real pixels and speech through the public browser checker

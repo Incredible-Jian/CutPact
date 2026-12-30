@@ -1,4 +1,4 @@
-import { amounts, conditional, printPrice, yuan } from './money'
+import { amounts, conditionReason, printPrice, yuan } from './money'
 import type { Amount } from './money'
 import type { Box, Brief, Frame, Session, Marks, Mark } from './types'
 
@@ -100,17 +100,19 @@ const distinct = <T>(items: T[]) => [...new Set(items)]
 const clear = (c: Citation) => c.score == null || c.score >= (c.kind === 'screen' ? 0.85 : 0.72)
 function prices(r: Session, refs: Citation[]): Check | null {
   const expected = yuan(r.spec.price)
-  const qualifiers = refs.filter((c) => conditional(c.text))
+  const qualifiers = refs.map((cite) => ({ cite, reason: conditionReason(cite.text) })).filter((c) => c.reason)
+  const contextProof: Citation[] = []
   const hits: Hit[] = refs.flatMap((cite) =>
     amounts(cite.text).map((a) => {
-      const hasCondition = qualifiers.some(
-        (q) =>
+      const nearby = qualifiers.find(
+        ({ cite: q }) =>
           q.kind === cite.kind &&
           (cite.kind === 'screen'
             ? Math.abs(q.at - cite.at) < 0.035
             : q.at <= (cite.until ?? cite.at) + 0.3 && (q.until ?? q.at) >= cite.at - 0.3),
       )
-      return { ...a, cite, context: a.context || (hasCondition ? '邻近文字含有其他价格或优惠条件' : '') }
+      if (nearby && nearby.cite !== cite && !a.context) contextProof.push(nearby.cite)
+      return { ...a, cite, context: a.context || (nearby ? '结合邻近文字，' + nearby.reason : '') }
     }),
   )
   const source = (kind: Origin) => hits.filter((h) => h.cite.kind === kind)
@@ -134,6 +136,7 @@ function prices(r: Session, refs: Citation[]): Check | null {
   const proof = distinct([
     ...(aligned ? [aligned.cite] : []),
     ...samples.map((h) => h.cite),
+    ...contextProof,
     ...hits.map((h) => h.cite),
   ])
   const check = (state: Outcome, title: string, detail: string, tip: string): Check => ({

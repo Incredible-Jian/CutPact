@@ -3,6 +3,7 @@
 !cutpact/
 !cutpact/*.py
 !cutpact/schema.sql
+!cutpact/price_policy.json
 !scripts/
 !scripts/__init__.py
 !scripts/fetch_asr.py

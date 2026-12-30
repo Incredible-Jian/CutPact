@@ -272,7 +272,7 @@ export function Landing({
             {!portable && (
               <a
                 className="qc-privacy"
-                href={repo + '/releases/download/v0.4.0/CutPact-0.4.0-portable.zip'}
+                href={repo + '/releases/download/v0.4.1/CutPact-0.4.1-portable.zip'}
                 target="_blank"
                 rel="noreferrer"
               >

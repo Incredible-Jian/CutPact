@@ -1,3 +1,5 @@
+import policy from '../../../cutpact/price_policy.json' with { type: 'json' }
+
 export type Amount = { cents: number; raw: string; context: string }
 export function printPrice(cents: number) {
   return (cents / 100).toFixed(2).replace(/\.?0+$/, '') + ' 元'
@@ -77,18 +79,25 @@ const amountRE = new RegExp(
 const fraction = new RegExp('^([' + D + '])(毛|角|分)(?:([' + D + '])分)?')
 const shortFraction = new RegExp('^([' + D + '])(?=$|[!?。，,！了啊哦哈哟就能])')
 const one = (c: string) => digit[c] ?? Number(c)
-const fuzzy =
-  /原价|券前|划线|标价|之前|参考价|日常价|市场价|定金|预售|尾款|立减|满减|满[0-9一二两三四五六七八九十百千]|折扣|优惠券|优惠[0-9一二两三四五六七八九十百千]|省下?|直降|减免|减[0-9一二两三四五六七八九十百千]|不[是止到用需限卖超足满多]|别买|无需|低至|起售|元起|起步|返现|补贴|运费|会员价|第[二2]件|每件|每瓶|每份|每罐|每包|每人|买[一二12]|赠品|赔[付偿]|[以之]上|[以之]下|最多|最高|最低|限量|仅需再付|差价|抵扣|加购|领券|组合|每满|(?:¥|元|块)[/／]/
+// Published literals only. Keep campaign conditions identical in both implementations.
+const conditions = policy.map(({ pattern, reason }) => ({ pattern: new RegExp(pattern), reason }))
 const acousticRisk =
-  /事实|指要食|[持食拾石时实布][一二三四五六七八九十百千万不止元块]|布止|部是|不需|不只|[^一二两三四五六七八九]零[一二三四五六七八九]/
+  /事实|指要食|[持食拾石时实布][一二三四五六七八九十百千万不止元块]|布止|部是|不需|不只|[^一二两三四五六七八九百千万]零[一二三四五六七八九]/
+export function conditionReason(s: string): string {
+  const text = s.normalize('NFKC').replace(/\s/g, '')
+  return conditions.find(({ pattern }) => pattern.test(text))?.reason || ''
+}
 export function conditional(s: string) {
-  return fuzzy.test(s.normalize('NFKC').replace(/\s/g, ''))
+  return !!conditionReason(s)
 }
 export function amounts(input: string): Amount[] {
-  const text = input
-    .normalize('NFKC')
+  const normalized = input.normalize('NFKC')
+  // Group the whole number before removing commas. Never turn 1,29.90 into 1 or 29.90.
+  if (/\d\s+\d/.test(normalized)) return []
+  const text = normalized
     .replace(/\s/g, '')
-    .replace(/(?<=\d),(?=\d{3}(?!\d))/g, '')
+    .replace(/(?<![\d.])(?<!\d,)\d{1,3}(?:,\d{3})+(?!\d|,\d)/g, (s) => s.replaceAll(',', ''))
+  if (/\d,\d|\d[eE][+-]?\d|\d\.\d{3}|\d\.\d*\.|[−-]¥?\d|¥[−-]\d/.test(text)) return []
   const out: Amount[] = []
   for (const match of text.matchAll(amountRE)) {
     const [base, prefix, number, suffix] = match
@@ -101,17 +110,27 @@ export function amounts(input: string): Amount[] {
     const [left, right = ''] = number.split(/[.点]/)
     const whole = integer(left)
     if (whole === null) continue
-    const tail = suffix && !right ? next.match(fraction) || next.match(shortFraction) : null
+    const zeroFen = /^[零〇0](?=[0-9一二两三四五六七八九零〇]分)/.test(next)
+    const rest = zeroFen ? next.slice(1) : next
+    const tail = suffix && !right ? rest.match(fraction) || rest.match(shortFraction) : null
     const extra = right
       ? one(right[0]) * 10 + (right[1] ? one(right[1]) : 0)
       : tail
         ? one(tail[1]) * (tail[2] === '分' ? 1 : 10) + (tail[3] ? one(tail[3]) : 0)
         : 0
-    if (tail) raw += tail[0]
+    if (
+      tail &&
+      ((tail[2] === '分' && tail[3]) ||
+        /^[0-9一二两三四五六七八九零〇角毛分厘]/.test(rest.slice(tail[0].length)))
+    )
+      continue
+    if (!tail && suffix && /^[0-9一二两三四五六七八九零〇]+[角毛分厘]/.test(next)) continue
+    if (tail) raw += (zeroFen ? next[0] : '') + tail[0]
     if (!Number.isFinite(extra)) continue
+    const reason = conditionReason(text)
     const context =
-      fuzzy.test(text) || /^起/.test(next) || /^[0-9一二两三四五六七八九十]+[件罐份瓶盒个]/.test(next)
-        ? '存在条件、优惠或比较表述'
+      reason || /^起/.test(next) || /^[0-9一二两三四五六七八九十]+[件罐份瓶盒个]/.test(next)
+        ? reason || '存在条件、优惠或比较表述'
         : acousticRisk.test(text)
           ? '文字可能含数字同音误识'
           : tail && !tail[2] && suffix === '元'

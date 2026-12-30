@@ -2,11 +2,13 @@
 
 Check a Chinese short video in your browser or run a self-hosted workspace for editors and brand reviewers. Compare a campaign brief with spoken claims, visible text and technical delivery requirements. Each finding links to a frame or an audio interval. A reviewer's decision stays separate from the machine result.
 
-[Browser checker](https://incredible-jian.github.io/CutPact/) · [Offline checker](https://github.com/Incredible-Jian/CutPact/releases/download/v0.4.0/CutPact-0.4.0-portable.zip) · [Studio demo](https://incredible-jian.github.io/CutPact/#demo=v1) · [Sampling lab](https://incredible-jian.github.io/CutPact/#demo=v1&lab=1) · [Releases](https://github.com/Incredible-Jian/CutPact/releases/latest)
+[Browser checker](https://incredible-jian.github.io/CutPact/) · [Offline checker](https://github.com/Incredible-Jian/CutPact/releases/download/v0.4.1/CutPact-0.4.1-portable.zip) · [Studio demo](https://incredible-jian.github.io/CutPact/#demo=v1) · [Sampling lab](https://incredible-jian.github.io/CutPact/#demo=v1&lab=1) · [Releases](https://github.com/Incredible-Jian/CutPact/releases/latest)
+
+**Price parsing notice.** In v0.4.0 and earlier, the studio could misread grouped amounts or treat membership prices and fees as an unconditional offer. Re-check existing briefs with the original source before relying on past reports. Version 0.4.1 fixes the grouped amount cases, shares qualifier rules between browser and studio and keeps contextual evidence. Historical projects are unchanged. See the [six test images and regression cases](../research/PRICE_CHECK.md).
 
 ## Collect feedback without uploading the cut
 
-Open [Client review](https://incredible-jian.github.io/CutPact/#feedback) and try the two sample replies. One reviewer wants the price changed and the other has a different brief. Both opinions remain visible. The [offline reader](https://github.com/Incredible-Jian/CutPact/releases/download/v0.4.0/CutPact-0.4.0-feedback.zip) needs no models or account. The interface is in Chinese.
+Open [Client review](https://incredible-jian.github.io/CutPact/#feedback) and try the two sample replies. One reviewer wants the price changed and the other has a different brief. Both opinions remain visible. The [offline reader](https://github.com/Incredible-Jian/CutPact/releases/download/v0.4.1/CutPact-0.4.1-feedback.zip) needs no models or account. The interface is in Chinese.
 
 Save one request in the checker and send copies of that same JSON to reviewers. Thumbnails, internal notes and a per-request file check are opt-in. Reviewers can match a local copy of the original, reply by item and return a small JSON. Open the retained request to combine up to 12 responses and export text or an SRT reference track. Names are self-declared. Only imported replies count, and a checksum cannot prove approval. See the [workflow and file format](FEEDBACK.md).
 

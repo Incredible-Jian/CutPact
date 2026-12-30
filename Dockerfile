@@ -4,6 +4,7 @@ COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY web/index.html web/vite.config.ts web/tsconfig.json ./
 COPY web/src ./src
+COPY cutpact/price_policy.json /cutpact/price_policy.json
 COPY web/public ./public
 RUN npm run build
 

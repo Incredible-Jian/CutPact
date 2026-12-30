@@ -1,6 +1,6 @@
 # 同一处价签，两个人给了相反的意见
 
-[打开客户核对](https://incredible-jian.github.io/CutPact/#feedback) · [下载离线阅读器](https://github.com/Incredible-Jian/CutPact/releases/download/v0.4.0/CutPact-0.4.0-feedback.zip) · [发起本机快检](https://incredible-jian.github.io/CutPact/) · [使用边界](../SECURITY.md)
+[打开客户核对](https://incredible-jian.github.io/CutPact/#feedback) · [下载离线阅读器](https://github.com/Incredible-Jian/CutPact/releases/download/v0.4.1/CutPact-0.4.1-feedback.zip) · [发起本机快检](https://incredible-jian.github.io/CutPact/) · [使用边界](../SECURITY.md)
 
 价格、避用词和片尾字幕需要不同人确认时，可以只发一张核对单。收件人不需要注册、安装模型或接入团队网络。双方用已有的文件传输渠道交换 JSON，应用不会替你发送。
 

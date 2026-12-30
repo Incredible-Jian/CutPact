@@ -442,3 +442,41 @@ test('a price conflict first noticed in a revision must be counted even if no pr
     ['price'],
   )
 })
+
+test('contract and media use the same CNY examples as the studio', () => {
+  const rows = [...require('../research/price_cases.json'), ...require('../research/price_followup.json')]
+  assert.equal(rows.length, 156)
+  for (const item of rows) {
+    const expected = item.kind === 'direct' ? [item.cents] : []
+    const hits = q
+      .amounts(item.text)
+      .filter((v) => !v.context)
+      .map((v) => v.cents)
+    const draft = q
+      .draftBrief(item.text, false)
+      .filter((v) => v.field === 'price')
+      .map((v) => q.yuan(v.values[0]))
+    assert.deepEqual(draft, expected, 'contract: ' + item.text)
+    assert.deepEqual(hits, expected, 'media: ' + item.text)
+    if (!expected.length) assert.notEqual(run(sample(item.text))[0].state, 'attention', item.text)
+  }
+})
+test('valid thousands and fractional digits survive formatting while eligibility stays local to the evidence', () => {
+  for (const cents of [1, 5, 9, 10, 99, 105, 333, 99999, 100000, 760199, 6000898, 99999999]) {
+    const major = Math.floor(cents / 100)
+    const minor = String(cents % 100).padStart(2, '0')
+    for (const amount of [major.toLocaleString('en-US') + '.' + minor, major + '.' + minor]) {
+      assert.equal(q.amounts('实付￥' + amount)[0].cents, cents)
+      assert.equal(q.amounts('实付 ' + amount + ' 元')[0].cents, cents)
+      assert.ok(q.amounts('首购实付 ' + amount + ' 元')[0].context)
+    }
+  }
+  const split = (time) => run(sample('29 元', { frames: [frame('会员专享', time), frame('29 元', 1.01)] }))[0]
+  assert.equal(split(1).state, 'review')
+  assert.match(split(1).detail, /会员/)
+  assert.deepEqual(
+    split(1).proof.map((p) => p.text),
+    ['29 元', '会员专享'],
+  )
+  assert.equal(split(3).state, 'attention')
+})

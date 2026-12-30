@@ -11,11 +11,13 @@
 在浏览器里核对自己的短片和封面。素材留在本机，修改意见能直接放进剪辑时间轴。<br>
 个人快检 · 客户核对 · 团队复核 · 可复现的选帧实验
 
-[**打开本机快检**](https://incredible-jian.github.io/CutPact/)　·　[**试试客户核对**](https://incredible-jian.github.io/CutPact/#feedback)　·　[**下载离线快检**](https://github.com/Incredible-Jian/CutPact/releases/download/v0.4.0/CutPact-0.4.0-portable.zip)　·　[**选帧实验室**](https://incredible-jian.github.io/CutPact/#demo=v1&lab=1)　·　[**下载发布包**](https://github.com/Incredible-Jian/CutPact/releases/latest)　·　[研究记录](docs/RESEARCH.md)　·　[English](docs/EN.md)
+[**打开本机快检**](https://incredible-jian.github.io/CutPact/)　·　[**试试客户核对**](https://incredible-jian.github.io/CutPact/#feedback)　·　[**下载离线快检**](https://github.com/Incredible-Jian/CutPact/releases/download/v0.4.1/CutPact-0.4.1-portable.zip)　·　[**选帧实验室**](https://incredible-jian.github.io/CutPact/#demo=v1&lab=1)　·　[**下载发布包**](https://github.com/Incredible-Jian/CutPact/releases/latest)　·　[研究记录](docs/RESEARCH.md)　·　[English](docs/EN.md)
 
 </div>
 
 [![本机快检首页。点回听原声可以听见口播报 39 元，画面却是 59 元。](docs/images/quick-home.png)](https://incredible-jian.github.io/CutPact/)
+
+**报价核对更新**　如果用过 v0.4.0 或更早的工作台，请复核含千位逗号、会员价或费用的历史商单。v0.4.1 修复了「1,299 元」被截成「299 元」的问题，遇到首购、邮费、起步价等条件时会提示人工确认。已有记录不会自动重算。[用六张价签复查](research/PRICE_CHECK.md)
 
 ## 先查一条自己的片
 
@@ -28,10 +30,10 @@
 
 | 想做什么 | 打开哪个版本 | 运行方式 |
 |---|---|---|
-| 检查自己的素材 | [网页快检](https://incredible-jian.github.io/CutPact/) · [离线快检](https://github.com/Incredible-Jian/CutPact/releases/download/v0.4.0/CutPact-0.4.0-portable.zip) | 浏览器实际运行 OCR 和普通话识别。离线 ZIP 解压后双击 `CutPact.html`，模型已内置 |
-| 发给客户收意见 | [客户核对](https://incredible-jian.github.io/CutPact/#feedback) · [离线阅读器](https://github.com/Incredible-Jian/CutPact/releases/download/v0.4.0/CutPact-0.4.0-feedback.zip) | 只打开核对单、回看本机原件和汇总意见，无需识别模型。支持 12 份回复 |
-| 先看看团队怎么复核 | [三版交互样片](https://incredible-jian.github.io/CutPact/#demo=v1) · [离线样片](https://github.com/Incredible-Jian/CutPact/releases/download/v0.4.0/CutPact-0.4.0-offline-demo.zip) | 展示虚构素材的预计算报告，可以看每轮取证和改稿。不能导入自己的文件 |
-| 多人审片、签核、留档 | [团队工作台](https://github.com/Incredible-Jian/CutPact/releases/download/v0.4.0/CutPact-0.4.0-studio.zip) · [部署步骤](#quickstart) | 自托管 FastAPI 和 LangGraph 任务服务，支持项目权限、复核历史与审阅包 |
+| 检查自己的素材 | [网页快检](https://incredible-jian.github.io/CutPact/) · [离线快检](https://github.com/Incredible-Jian/CutPact/releases/download/v0.4.1/CutPact-0.4.1-portable.zip) | 浏览器实际运行 OCR 和普通话识别。离线 ZIP 解压后双击 `CutPact.html`，模型已内置 |
+| 发给客户收意见 | [客户核对](https://incredible-jian.github.io/CutPact/#feedback) · [离线阅读器](https://github.com/Incredible-Jian/CutPact/releases/download/v0.4.1/CutPact-0.4.1-feedback.zip) | 只打开核对单、回看本机原件和汇总意见，无需识别模型。支持 12 份回复 |
+| 先看看团队怎么复核 | [三版交互样片](https://incredible-jian.github.io/CutPact/#demo=v1) · [离线样片](https://github.com/Incredible-Jian/CutPact/releases/download/v0.4.1/CutPact-0.4.1-offline-demo.zip) | 展示虚构素材的预计算报告，可以看每轮取证和改稿。不能导入自己的文件 |
+| 多人审片、签核、留档 | [团队工作台](https://github.com/Incredible-Jian/CutPact/releases/download/v0.4.1/CutPact-0.4.1-studio.zip) · [部署步骤](#quickstart) | 自托管 FastAPI 和 LangGraph 任务服务，支持项目权限、复核历史与审阅包 |
 
 ### 价格到底改不改？
 
@@ -49,7 +51,7 @@
 | [V2 · 修改](https://incredible-jian.github.io/CutPact/#demo=v2) | 打开「版本对比」，点新增问题 | 两处原问题改善。片尾变为「探索更多」，商单指定的画面文案「立即选购」证据不足 |
 | [V3 · 复查](https://incredible-jian.github.io/CutPact/#demo=v3) | 检查片尾，再试「提交审阅」 | 找回指定文案。所有初检项均有匹配或抽样未见，仍须人工复核才能批准 |
 
-**要在没有网络的会议室演示？** [下载离线交互样片](https://github.com/Incredible-Jian/CutPact/releases/download/v0.4.0/CutPact-0.4.0-offline-demo.zip)，解压后用 Chrome 或 Edge 打开 `CutPact-offline-demo.html`。三版视频、口播、取证轨迹和逐帧实验均内置，不需要安装 Python。
+**要在没有网络的会议室演示？** [下载离线交互样片](https://github.com/Incredible-Jian/CutPact/releases/download/v0.4.1/CutPact-0.4.1-offline-demo.zip)，解压后用 Chrome 或 Edge 打开 `CutPact-offline-demo.html`。三版视频、口播、取证轨迹和逐帧实验均内置，不需要安装 Python。
 
 [![团队复核工作台，左边标出 59 元，右边保留口播 39 元与人工审阅入口。](docs/images/review.png)](https://incredible-jian.github.io/CutPact/#demo=v1)
 
@@ -81,11 +83,11 @@
 
 ### Windows 发布包
 
-1. 从 [Releases](https://github.com/Incredible-Jian/CutPact/releases/latest) 下载 `CutPact-0.4.0-studio.zip` 并解压到可写目录。预先安装 64 位 Python 3.12 或 3.13，以及包含 ffprobe、libx264 和 AAC 的 FFmpeg，并加入 PATH。主要验证环境为 Python 3.12。
+1. 从 [Releases](https://github.com/Incredible-Jian/CutPact/releases/latest) 下载 `CutPact-0.4.1-studio.zip` 并解压到可写目录。预先安装 64 位 Python 3.12 或 3.13，以及包含 ffprobe、libx264 和 AAC 的 FFmpeg，并加入 PATH。主要验证环境为 Python 3.12。
 2. 双击 `start-with-speech.cmd` 运行完整体验。首次会安装锁定的依赖，下载并校验约 158 MiB 的 SenseVoiceSmall 压缩包。仅需画面检查可用 `start.cmd`，口播相关项会提示证据不足。首次联网安装完成后，核心分析可离线运行。大文件下载受限时可以[离线安装语音模型](docs/OPERATIONS.md#offline-model)。
 3. 打开 [本机工作台](http://127.0.0.1:8793)，右上角点击「开始审片」，设置管理员，无默认密码。新建项目 → 填入样例 → 解析要求 → 逐项检查并确认 → 依次提交 `examples/yuzu-v1.mp4` 至 `yuzu-v3.mp4`。每次分析完成后再加下一版。
 
-只想看交接效果，可直接[下载 V1 的离线审阅包](https://github.com/Incredible-Jian/CutPact/releases/download/v0.4.0/CutPact-0.4.0-sample-review.zip)，解压打开 `index.html`。不含原片和客户数据。
+只想看交接效果，可直接[下载 V1 的离线审阅包](https://github.com/Incredible-Jian/CutPact/releases/download/v0.4.1/CutPact-0.4.1-sample-review.zip)，解压打开 `index.html`。不含原片和客户数据。
 
 **发布包内置前端，无需 Node 或付费模型密钥。** 请留出足够的磁盘空间。启动器只写入本项目的 `.runtime`、`.data`、`models` 等本地目录。源代码 ZIP 不含编译后的页面。
 
@@ -132,7 +134,7 @@ Docker Compose、反向代理、离线模型、备份和故障恢复参见[运�
 
 [![逐帧复查第 027 支实验片，普通抽查跳过了只出现一帧的“售价 29 元”，逐帧模式在 2.938 秒读到了它。](docs/images/webflash.png)](https://incredible-jian.github.io/CutPact/webflash/#027)
 
-[复查第 027 支 · 一帧的价签](https://incredible-jian.github.io/CutPact/webflash/#027)　·　[看第 002 支反例](https://incredible-jian.github.io/CutPact/webflash/#002)　·　[打包下载全部 72 支实测片与离线查看器](https://github.com/Incredible-Jian/CutPact/releases/download/v0.4.0/CutPact-0.4.0-webflash2.zip)
+[复查第 027 支 · 一帧的价签](https://incredible-jian.github.io/CutPact/webflash/#027)　·　[看第 002 支反例](https://incredible-jian.github.io/CutPact/webflash/#002)　·　[打包下载全部 72 支实测片与离线查看器](https://github.com/Incredible-Jian/CutPact/releases/download/v0.4.1/CutPact-0.4.1-webflash2.zip)
 
 实验数据由程序生成，没有使用客户片。两种产品的推理引擎、输入分布、OCR 预算都不同，下面的团队版结果单独计算。
 

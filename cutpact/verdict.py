@@ -2,73 +2,14 @@
 
 import re
 import unicodedata
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 
+from .money import condition_reason, prices
 from .schema import Evidence, Finding, Rule
-
-DIGIT = {
-    "零": 0,
-    "〇": 0,
-    "一": 1,
-    "二": 2,
-    "两": 2,
-    "三": 3,
-    "四": 4,
-    "五": 5,
-    "六": 6,
-    "七": 7,
-    "八": 8,
-    "九": 9,
-}
-UNIT = {"十": 10, "百": 100, "千": 1000, "万": 10000}
-PRICE = re.compile(
-    r"(?:[¥￥]\s*(\d{1,7}(?:\.\d{1,2})?)(?![\d.])|(?<![\d.])(\d{1,7}(?:\.\d{1,2})?)\s*(?:元|块钱|块(?!装))|([零〇一二两三四五六七八九十百千万]+(?:点[零〇一二三四五六七八九]{1,2})?)(?:元|块钱|块(?!装)))"
-)
-DISTRACTOR = re.compile(
-    "原价|划线价|市场价|直降|立减|优惠券|省下|运费|押金|满减|定金|补贴|预付|抵扣|节省|减免|返现|建议零售|每满|满$|减$|省$|另加|首付|抵$"
-)
 
 
 def norm(s):
     return re.sub(r"[\W_]+", "", unicodedata.normalize("NFKC", s).casefold())
-
-
-def chinese_amount(word):
-    whole, _, fraction = word.partition("点")
-    if not any(c in UNIT for c in whole):
-        value = int("".join(str(DIGIT[c]) for c in whole))
-    else:
-        value = partial = n = 0
-        for c in whole:
-            if c in DIGIT:
-                n = DIGIT[c]
-            elif c == "万":
-                value += (partial + n) * 10000
-                partial = n = 0
-            else:
-                partial += (n or 1) * UNIT[c]
-                n = 0
-        value += partial + n
-    return Decimal(str(value) + ("." + "".join(str(DIGIT[c]) for c in fraction) if fraction else ""))
-
-
-def prices(text):
-    text = unicodedata.normalize("NFKC", text).replace("圆整", "元")
-    for m in PRICE.finditer(text):
-        try:
-            value = chinese_amount(m[3]) if m[3] else Decimal(m[1] or m[2])
-        except (ValueError, KeyError, InvalidOperation):
-            continue
-        prefix = re.split(r"[，,。；;、！!？?\s]", text[max(0, m.start() - 8) : m.start()].rstrip())[-1]
-        suffix = text[m.end() : m.end() + 5]
-        # A price without context in a comparison or with a discount qualifier needs a person.
-        secondary = bool(
-            DISTRACTOR.search(prefix)
-            or re.match(
-                "起|以上|以下|优惠券|运费|抵|券|定金|押金|补贴|[零一二三四五六七八九0-9][角毛]?", suffix
-            )
-        )
-        yield value, secondary
 
 
 def bounds(r: Rule, duration: float):
@@ -170,6 +111,10 @@ def decide(r: Rule, meta: dict, evidence: list[Evidence], coverage: dict):
     mixed = []
     values = {}
     lo, hi = bounds(r, duration)
+    qualifiers = []
+    if r.kind == "price":
+        qualifiers = [(e, why) for e in candidates if (why := condition_reason(e.text))]
+    price_conditions: dict[str, Evidence] = {}
     for e in candidates:
         low = e.score is not None and e.score < 0.72
         if e.source == "speech" and (e.start < lo - 0.12 or e.end > hi + 0.12):
@@ -181,7 +126,20 @@ def decide(r: Rule, meta: dict, evidence: list[Evidence], coverage: dict):
                 continue
             for value, secondary in parsed:
                 values[e.key] = format(value, "f")
-                if low or secondary:
+                nearby_condition = False
+                for item, why in qualifiers:
+                    if item.source != e.source:
+                        continue
+                    nearby = (
+                        abs(item.start - e.start) < 0.035
+                        if e.source == "screen"
+                        else item.start <= e.end + 0.3 and item.end >= e.start - 0.3
+                    )
+                    if nearby:
+                        price_conditions.setdefault(why, item)
+                        nearby_condition = True
+                        break
+                if low or secondary or nearby_condition:
                     ambiguous.append(e)
                 elif value == Decimal(r.target):
                     seen[e.source].append(e)
@@ -236,6 +194,16 @@ def decide(r: Rule, meta: dict, evidence: list[Evidence], coverage: dict):
             "同一片段包含多个金额，不能可靠区分商品或计价条件。",
             "人工核对原价、优惠与成交价。",
             sparse(mixed) + evidence_hits,
+            detail,
+        )
+    if price_conditions:
+        detail["conditions"] = list(price_conditions)
+        return finding(
+            r,
+            "uncertain",
+            "、".join(price_conditions) + "，不能据此确定成交价。",
+            "查看相邻的画面与口播，确认商品规格和适用人群。",
+            sparse(ambiguous) + list(price_conditions.values()) + evidence_hits,
             detail,
         )
     if ambiguous and r.kind == "price" and any(Decimal(values[e.key]) != Decimal(r.target) for e in ambiguous):

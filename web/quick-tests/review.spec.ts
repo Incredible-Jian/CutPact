@@ -306,6 +306,23 @@ test('a pasted brief must be confirmed and cannot silently turn advice into a ru
   await expect(p.getByLabel('片尾 3 秒须出现')).toHaveValue('立即选购')
   expect(requests.some((x) => x.includes('/engine/'))).toBeFalsy()
 })
+
+test('pasting a grouped amount never applies a membership offer or a malformed fragment', async ({
+  page: p,
+}) => {
+  await field(p).setInputFiles(image)
+  await btn(p, '粘贴商单').click()
+  await p.getByLabel('商单原文').fill('实付 ￥1,299.90。\n会员专享到手价 29 元。\n实付 12,34 元。')
+  await btn(p, '整理并核对').click()
+  const panel = p.getByRole('dialog')
+  await expect(panel).toContainText('约定价 · 1299.9')
+  await expect(panel).toContainText('会员、首购或购买资格')
+  await expect(p.locator('.qc-draft .manual')).toHaveCount(2)
+  await btn(p, '应用 1 条').click()
+  await expect(p.getByLabel('约定到手价', { exact: false })).toHaveValue('1299.9')
+  expect(requests.some((x) => x.includes('/engine/'))).toBeFalsy()
+})
+
 test('optional sequential decode scans the 288 displayed samples and preserves the OCR budget', async ({
   page: p,
 }) => {
@@ -487,4 +504,37 @@ test('resume a private local file after reload and reject a different cover befo
   await expect(second.locator('.qc-pin-target img')).toHaveAttribute('src', /^data:image\/jpeg/)
   await expect(second.locator('.qc-pin-help')).toContainText('横向 50%')
   await second.close()
+})
+
+test('fixed price cards use real OCR and retain the adjacent qualifier in the exported evidence', async ({
+  page: p,
+}) => {
+  test.setTimeout(url.startsWith('https:') ? 760000 : 350000)
+  const cards = [
+    ['one', '39', 'observed', '画面 39 元'],
+    ['group', '1299.90', 'observed', '画面 1299.9 元'],
+    ['split', '39', 'review', '会员'],
+    ['postage', '39', 'review', '运费'],
+    ['range', '39', 'review', '范围'],
+    ['real-mismatch', '39', 'attention', '画面 59 元'],
+  ]
+  for (const [index, [name, expected, state, hint]] of cards.entries()) {
+    if (index) await go(p)
+    await field(p).setInputFiles(path.resolve('../research/price-cards/' + name + '.png'))
+    await p.getByLabel('约定到手价', { exact: false }).fill(expected)
+    await btn(p, '开始本机检查').click()
+    await ready(p)
+    const result = p.locator('.qc-check').first()
+    await expect(result, name).toHaveClass(new RegExp('\\b' + state + '\\b'))
+    await expect(result, name).toContainText(hint)
+    if (name === 'split') {
+      await btn(p, '导出清单').click()
+      const data = JSON.parse(await fs.readFile(await dl(p, /检查数据/), 'utf8'))
+      const price = data.checks.find((v: { id: string }) => v.id === 'price')
+      expect(price.proof.map((v: { text: string }) => v.text.replace(/\s/g, '')).sort()).toEqual(
+        ['会员专享', '到手价29元'].sort(),
+      )
+      expect(price.proof.every((v: { box: number[] }) => v.box.length === 4)).toBe(true)
+    }
+  }
 })

@@ -1,7 +1,7 @@
 /** Local, reviewable suggestions for a narrow subset of Chinese campaign copy.
  * Unrecognized lines always remain visible, with the exact source and a reason.
  */
-import { amounts } from './money'
+import { amounts, conditionReason } from './money'
 import { compact, terms, validate } from './verdict'
 import type { Brief } from './types'
 type Field = 'forbidden' | 'price' | 'intro' | 'outro' | 'required'
@@ -22,7 +22,7 @@ const heard = /口播|口头|音频|说出|配音|旁白|声音|念出|读出/
 const head = /开场|片头|开头|前\s*(?:3|三)\s*秒/
 const tail = /结尾|收尾|片尾|最后\s*(?:3|三)\s*秒|末尾/
 const show = /需要|必须|务必|确保|要有|出现|露出|展示|保留|显示|写上|打上|文案|字幕|标注|标明|放上|加上/
-const price = /约定价|到手价|到手|最终售价|成交价|售价|活动价|实付|现价|标价|价格|卖价|只要|要卖/
+const price = /约定价|定价|到手价|到手|最终售价|成交价|售价|活动价|实付|现价|标价|价格|卖价|只要|要卖/
 const extraConditions =
   /原价|定金|预付|满减|满\s*[0-9一二三四五六七八九]|券后|会员|条件|返现|低至|起售|不低|不高|不能超过|以[上下]|至多|不到|最多|尾款|赠送|运费|减免|省下|优惠券/
 function literals(source: string) {
@@ -50,6 +50,8 @@ function suggestion(source: string, poster: boolean): Draft {
     ending = tail.test(text)
   const money = amounts(text)
   if (price.test(text) && money.length) {
+    const why = conditionReason(text)
+    if (why) return skip(why + '，请人工确认')
     if (
       ban ||
       uncertain.test(text) ||
@@ -63,6 +65,8 @@ function suggestion(source: string, poster: boolean): Draft {
       return skip('还指定了位置或渠道，请拆开检查')
     return use('price', [String(money[0].cents / 100)])
   }
+  if (price.test(text) && !money.length && /[¥0-9一二两三四五六七八九十]/.test(text))
+    return skip('金额或单位不够明确，请确认完整原文')
   if (ban && (opening || ending || heard.test(text) || timed.test(text) || /画面|视频中段/.test(text)))
     return skip('避用范围有限，请手动核对指定时段和渠道')
   if (heard.test(text)) return skip('这条要求需要回听原声')
