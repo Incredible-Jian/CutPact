@@ -63,6 +63,20 @@ Remove-Item Env:CUTPACT_QUICK_URL
 
 首次运行会检查真实像素与语音、补查和意见导出、重开本版草稿、跨版本复查、失败降级与设备布局。第二次以文件模式断网运行，网络故障注入的三个场景仅属于网页构建。正式站点访问只请求同源静态资源。检查、操作和导出请用虚构文件。
 
+### 单文件客户核对
+
+```powershell
+npm --prefix web run feedback
+python -m scripts.feedback_reader
+$env:CUTPACT_CHROME = "chrome"
+$env:CUTPACT_REPLY_ONLY = "1"
+$env:CUTPACT_QUICK_URL = ([uri](Resolve-Path delivery/feedback/CutPact-Feedback.html).Path).AbsoluteUri
+npm --prefix web run test:quick -- feedback.spec.ts -g "customer review works|private original"
+Remove-Item Env:CUTPACT_REPLY_ONLY, Env:CUTPACT_QUICK_URL
+```
+
+阅读器不含模型。文件模式下，测试断网打开示例单、汇总相反意见、拒绝不同单号和重复代号，并用两版视频验证本机回看。生成真实封面核对单的测试在网页和完整离线快检中运行。协议与边界参见[客户核对](docs/FEEDBACK.md)。
+
 ### WebFlash 2 实验查看器
 
 [下载实测输入](https://github.com/Incredible-Jian/CutPact/releases/download/v0.3.0/CutPact-0.3.0-webflash2.zip)，完整解压到 `.data`，确认存在 `.data/WebFlash-2/clips/000.mp4`。执行下面的命令。生成器会核对全部视频哈希。查看器与快检构建独立，重新生成网页时请最后再构建查看器。
@@ -77,7 +91,7 @@ node web/check-webflash.cjs web/showcase-dist/webflash/index.html
 
 独立试点表位于 `examples/pilot-workbench.html`，无构建步骤。安装上述浏览器依赖后，从仓库根目录运行 `node web/check-pilot.cjs`。使用已安装 Chrome 时将 `CUTPACT_CHROME` 设为 `chrome`。如需指定 Python 解释器，将 `CUTPACT_TEST_PYTHON` 设为完整路径。测试使用离线浏览器验证两份任务单、录入、回读、错误表拒绝、打印行为和成本试算，调用 `scripts.pilot_metrics` 独立核对结果。
 
-工作台、离线样片与报告样例可用 `python -m scripts.package_release --output .studio/release-build` 组包。追加 `--include-portable` 纳入离线快检。另有当次实测片时追加 `--webflash-clips .data/WebFlash-2/clips`，随包生成第五个 ZIP 与统一校验表。使用干净的已提交版本，先完成上述构建和测试，并选择尚不存在的输出目录。脚本从当前 Git 提交和已编译前端组包，独立核对样例报告的初检、补查与原片摘要。工作台、离线交互样片和审阅样例的 SHA-256 均在同一个清单中。
+工作台、离线样片与报告样例可用 `python -m scripts.package_release --output .studio/release-build` 组包。追加 `--include-portable --include-feedback` 纳入离线快检和客户核对阅读器。另有当次实测片时追加 `--webflash-clips .data/WebFlash-2/clips`，随包生成第六个 ZIP 与统一校验表。使用干净的已提交版本，先完成上述构建和测试，并选择尚不存在的输出目录。脚本从当前 Git 提交和已编译前端组包，独立核对样例报告的初检、补查与原片摘要。工作台、离线交互样片和审阅样例的 SHA-256 均在同一个清单中。
 
 如要重建逐帧演示，在干净的工作副本上运行 `python -m scripts.build_replays`。已有记录的版本、源片摘要和长度必须一致才会跳过。构建器拒绝替换不匹配的记录。需要更换公开素材时，保留旧记录副本并为新素材准备空输出目录。与评测分开核对 `tests/test_replays.py` 和 `tests/test_research.py`。
 

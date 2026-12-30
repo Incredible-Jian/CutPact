@@ -15,6 +15,7 @@ import { addFrame, analyze, cacheStatus, clearCache, explain, supported } from '
 import { ACCEPT, inspect } from './media'
 import { checkSession, demoBrief, emptyBrief, retainMarks, validate } from './verdict'
 import { Landing } from './Landing'
+import { Feedback } from './Feedback'
 import { Progress, Setup } from './Setup'
 import { Result } from './Result'
 import type { Prior } from './ticket'
@@ -30,6 +31,13 @@ const initial: Phase = { label: '准备本机检查', detail: '正在读取素�
 const top = () => window.scrollTo({ top: 0, behavior: 'instant' })
 export function Quick() {
   const [mode, setMode] = useState<Mode>('home')
+  const [feedback, setFeedback] = useState(() => location.hash === '#feedback')
+  const feedbackMode = (value: boolean) => {
+    setFeedback(value)
+    history.replaceState(null, '', value ? '#feedback' : '#check')
+    if (!value) document.title = '帧契 CutPact · 短视频本机快检'
+    top()
+  }
   const [clip, setClip] = useState<Clip>()
   const [demo, setDemo] = useState(0)
   const [brief, change] = useState<Brief>(emptyBrief)
@@ -59,7 +67,7 @@ export function Quick() {
     if (!portable) void cacheStatus().then(setCache)
   }
   useEffect(() => {
-    document.title = '帧契 CutPact · 短视频本机快检'
+    if (location.hash !== '#feedback') document.title = '帧契 CutPact · 短视频本机快检'
     refresh()
     return () => active.current?.abort()
   }, [])
@@ -258,6 +266,7 @@ export function Quick() {
     show('privacy')
   }
   const ready = supported()
+  if (feedback && home) return <Feedback exit={() => feedbackMode(false)} />
   return (
     <div
       className="qc"
@@ -304,6 +313,9 @@ export function Quick() {
           {home ? (
             <nav aria-label="主要功能">
               <span aria-current="page">本机快检</span>
+              <button className="cp-nav" disabled={busy} onClick={() => feedbackMode(true)}>
+                客户核对
+              </button>
               {!portable && (
                 <>
                   <a href="#demo=v1">三版样片</a>
@@ -358,6 +370,7 @@ export function Quick() {
             pick={() => pick()}
             sample={() => void open(1)}
             openPrivacy={privacy}
+            feedback={() => feedbackMode(true)}
             busy={busy}
             drag={drag}
           />

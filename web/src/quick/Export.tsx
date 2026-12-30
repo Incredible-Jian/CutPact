@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { FileOutput, Save } from 'lucide-react'
+import { FileOutput, Save, MessagesSquare } from 'lucide-react'
+import { Invite } from './Invite'
 import { workJSON } from './work'
 import { ErrorLine, Spin } from '../ui'
 import { ticketJSON } from './ticket'
@@ -9,12 +10,14 @@ import { download, recordJSON, reportHTML, sendText, srt, followupCount } from '
 import type { RecordSet } from './report'
 export function Export({ data, file, close }: { data: RecordSet; file: File; close: () => void }) {
   const [saving, save] = useState(false)
+  const [invite, setInvite] = useState(false)
   const [failure, fail] = useState('')
   const [pictures, setPictures] = useState(true)
   const [copied, copy] = useState(0)
   const task = followupCount(data)
   const msg = sendText(data)
   const name = 'CutPact-V' + data.version
+  if (invite) return <Invite data={data} file={file} back={() => setInvite(false)} close={close} />
   return (
     <Modal
       title="交付复核清单"
@@ -49,6 +52,14 @@ export function Export({ data, file, close }: { data: RecordSet; file: File; clo
             随报告附上识别与人工批注的缩略图
           </label>
         </div>
+        <button disabled={saving} onClick={() => setInvite(true)}>
+          <MessagesSquare size={20} />
+          <span>
+            <b>生成客户核对单</b>
+            <small>勾选问题，收回多人的逐条意见。默认不含图片</small>
+          </span>
+          <Download size={17} />
+        </button>
         <button
           disabled={saving}
           onClick={async () => {

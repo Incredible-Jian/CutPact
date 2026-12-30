@@ -161,6 +161,7 @@ def main():
     parser.add_argument(
         "--include-portable", action="store_true", help="Also package the offline local checker"
     )
+    parser.add_argument("--include-feedback", action="store_true", help="Include the model-free reviewer")
     parser.add_argument(
         "--webflash-clips", type=Path, help="Include the verified WebFlash 2 viewer with evaluated input clips"
     )
@@ -184,6 +185,11 @@ def main():
 
             portable = write_portable(Path(tmp) / "portable")
             items.append(portable.rename(folder / portable.name))
+        if args.include_feedback:
+            from scripts.feedback_reader import write as write_feedback
+
+            reader = write_feedback(Path(tmp) / "feedback")
+            items.append(reader.rename(folder / reader.name))
         if args.webflash_clips:
             from scripts.webflash_viewer import build as build_viewer
 

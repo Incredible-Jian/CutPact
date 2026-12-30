@@ -106,7 +106,6 @@ export function srtTime(s: number) {
 }
 export function srt(data: RecordSet) {
   if (data.session.poster) return ''
-  const groups: { from: number; until: number; rows: string[] }[] = []
   const events = todo(data).map((c) => {
     const mark = data.marks[c.id] || emptyMark
     const row =
@@ -118,10 +117,14 @@ export function srt(data: RecordSet) {
     return { at: c.anchor, row }
   })
   for (const pin of data.pins || []) events.push({ at: pin.at, row: '【人工批注】' + noteLabel(pin) })
-  for (const { at, row } of events.sort((a, b) => a.at - b.at)) {
+  return timelineSRT(data.session.duration, events)
+}
+export function timelineSRT(duration: number, events: { at: number; row: string }[]) {
+  const groups: { from: number; until: number; rows: string[] }[] = []
+  for (const { at, row } of [...events].sort((a, b) => a.at - b.at)) {
     const ms = Math.round(at * 1000)
     const last = groups.at(-1)
-    const end = Math.round(data.session.duration * 1000)
+    const end = Math.max(1, Math.round(duration * 1000))
     const from = Math.max(0, Math.min(ms - 240, end - 900))
     const until = Math.min(end, ms + 1460)
     if (last && from - last.from < 650) {
@@ -142,7 +145,7 @@ export function srt(data: RecordSet) {
         ' --> ' +
         srtTime(g.until / 1000) +
         '\r\n' +
-        g.rows.map((s) => s.replaceAll('-->', '→').replace(/[{}]/g, '')).join('\r\n') +
+        g.rows.map((s) => plain(s.replaceAll('-->', '→')).replace(/[{}]/g, '')).join('\r\n') +
         '\r\n',
     )
     .join('\r\n')

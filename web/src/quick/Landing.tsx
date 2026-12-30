@@ -210,12 +210,14 @@ export function Landing({
   pick,
   sample,
   openPrivacy,
+  feedback,
   busy,
   drag,
 }: {
   pick: () => void
   sample: () => void
   openPrivacy: () => void
+  feedback: () => void
   busy: boolean
   drag: boolean
 }) {
@@ -259,6 +261,9 @@ export function Landing({
               </span>
             </p>
           </div>
+          <button className="cp-link" disabled={busy} onClick={feedback}>
+            收到客户核对单？打开并回复 <ArrowRight size={14} />
+          </button>
           <div className="qc-access">
             <button className="qc-privacy" onClick={openPrivacy}>
               <ShieldCheck size={16} />
@@ -267,7 +272,7 @@ export function Landing({
             {!portable && (
               <a
                 className="qc-privacy"
-                href={repo + '/releases/download/v0.3.0/CutPact-0.3.0-portable.zip'}
+                href={repo + '/releases/download/v0.4.0/CutPact-0.4.0-portable.zip'}
                 target="_blank"
                 rel="noreferrer"
               >

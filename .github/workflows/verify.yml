@@ -74,9 +74,18 @@ jobs:
           python -m scripts.portable_check
           export CUTPACT_QUICK_URL="$(python -c 'from pathlib import Path;print(Path("delivery/portable/CutPact.html").resolve().as_uri())')"
           npm --prefix web run test:quick
-      - name: Assemble the four release archives and verify their hashes
+      - name: Verify the model-free review reader with all network access disabled
+        env:
+          CUTPACT_CHROME: chrome
+          CUTPACT_REPLY_ONLY: '1'
         run: |
-          python -m scripts.package_release --include-portable --output delivery/ci
+          npm --prefix web run feedback
+          python -m scripts.feedback_reader
+          export CUTPACT_QUICK_URL="$(python -c 'from pathlib import Path;print(Path("delivery/feedback/CutPact-Feedback.html").resolve().as_uri())')"
+          npm --prefix web run test:quick -- feedback.spec.ts -g 'customer review works|private original'
+      - name: Assemble the five release archives and verify their hashes
+        run: |
+          python -m scripts.package_release --include-portable --include-feedback --output delivery/ci
           cd delivery/ci
           sha256sum -c SHA256SUMS.txt
   container:

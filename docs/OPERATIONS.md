@@ -4,7 +4,7 @@
 
 ## 1 · Windows 发布包
 
-1. 从 [Releases](https://github.com/Incredible-Jian/CutPact/releases/latest) 同时下载工作台 ZIP 与 `SHA256SUMS.txt`。用 `Get-FileHash .\CutPact-0.3.0-studio.zip -Algorithm SHA256` 比对摘要。校验文件与 ZIP 来自同一发布渠道，核对能发现下载损坏，不能代替签名。
+1. 从 [Releases](https://github.com/Incredible-Jian/CutPact/releases/latest) 同时下载工作台 ZIP 与 `SHA256SUMS.txt`。用 `Get-FileHash .\CutPact-0.4.0-studio.zip -Algorithm SHA256` 比对摘要。校验文件与 ZIP 来自同一发布渠道，核对能发现下载损坏，不能代替签名。
 2. 将 ZIP 完整解压到本机可写目录。使用 64 位 Python 3.12，确保 `py -3.12 -V`、`ffmpeg -version` 和 `ffprobe -version` 可运行。FFmpeg 需包含 libx264、AAC 编码器。安装工具后请重新打开终端以加载 PATH。
 3. 双击 `start-with-speech.cmd` 或运行 `py -3.12 launch.py --speech`。只需画面检查可双击 `start.cmd`。依据锁文件安装至独立的 `.runtime`。首次准备需能访问 Python 包源，可选 ASR 另从上游下载并校验。启动时的诊断不会上传使用记录。
 4. 访问 [127.0.0.1:8793](http://127.0.0.1:8793)，点击「开始审片」。首次需创建管理员，密码至少 12 位。不要多人共用账号。安装器不提供默认账号。多人共用的主机首次启动之前请设置随机 `CUTPACT_SETUP_CODE`，并将值保存在私有密码管理器。

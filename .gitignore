@@ -17,6 +17,7 @@ dist/
 showcase-dist/
 offline-dist/
 portable-dist/
+feedback-dist/
 coverage/
 test-results/
 playwright-report/

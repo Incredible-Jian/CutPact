@@ -22,7 +22,7 @@ body:
     id: environment
     attributes:
       label: 操作系统、浏览器与产品版本
-      placeholder: Windows 11，Chrome，离线快检 v0.3.0
+      placeholder: Windows 11，Chrome，离线快检 v0.4.0
     validations:
       required: true
   - type: textarea
